@@ -58,3 +58,4 @@
 [data-skin="comic"] .table li { border-color: #111; }
 [data-skin="comic"] .table .me { background: #ffe500; }
 @media (prefers-reduced-motion: reduce) { .talk .uncle, .burst, .big-burst { animation: none; } }
+@media (max-width: 350px) { [data-skin="comic"] .logo { font-size: 23px; } [data-skin="comic"] #pips { gap: 3px; } [data-skin="comic"] #pips li { width: 17px; height: 17px; } }

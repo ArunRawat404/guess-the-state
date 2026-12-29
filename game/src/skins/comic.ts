@@ -19,7 +19,7 @@ const RIGHT = [(s: string) => `${s}! Arre wah!`, (s: string) => `${s}! No cap, b
 const WRONG = [(s: string) => `Arre! It was ${s}!`, (s: string) => `${s}, beta. Skill issue.`, (s: string) => `Uff! It was ${s}!`, (s: string) => `Bro. It was ${s}.`, (s: string) => `Baap re! It was ${s}!`];
 const QUIPS = ["Uncle ji needs to sit down.", "Uncle ji is telling everyone.", "Uncle ji expected more.", "Uncle ji nods slowly.", "Uncle ji is impressed.", "Uncle ji is crying happy tears."];
 const turn = (a: Ask) => (a.round + a.index) % 5;
-const month = (d: string) => new Date(d + "-01T00:00:00Z").toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" });
+const month = (d: string) => new Date(d + "-01T00:00:00Z").toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
 
 export default {
   name: "Masala Comic",

@@ -28,7 +28,7 @@ const bubble = (who: Member | null, inside: Child[], cls = "", more = false) => 
   who && (more ? el("span", { className: "face none" }) : face(who)), el("div", { className: "bubble" }, ...inside));
 const name = (who: Member) => el("b", { className: "who " + who.toLowerCase() }, who);
 const chip = (...text: string[]) => el("p", { className: "chip" }, ...text);
-const month = (d: string) => new Date(d + "-01T00:00:00Z").toLocaleDateString("en-IN", { month: "long", year: "numeric", timeZone: "UTC" });
+const month = (d: string) => new Date(d + "-01T00:00:00Z").toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const pause = (ms: number) => new Promise((r) => setTimeout(r, calm ? 0 : ms));
 const down = () => scrollTo({ top: document.documentElement.scrollHeight, behavior: calm ? "auto" : "smooth" });
@@ -84,11 +84,11 @@ export default {
     family: "Hind", font,
     svg: ([one, two], n, _, site, css) => {
       const a = rows(one, 24), b = rows(two, 24), size = (l: string[]) => fit(l.reduce((x, y) => (y.length > x.length ? y : x)), 800, 76, 0.54);
-      const sa = size(a), sb = size(b);
+      const sa = size(a), sb = Math.min(66, size(b));
       return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Hind" font-weight="700"><style>${css}</style>
 <rect width="1200" height="630" fill="#fbe9da"/><rect width="1200" height="104" fill="#7a1236"/><text x="56" y="70" font-size="50" fill="#fff">Family Group</text><text x="1144" y="68" font-size="${fit(site, 640, 36, 0.62)}" fill="#ffc93c" text-anchor="end">${esc(site)}</text>
 <path d="M1160 140v192a10 10 0 0 1-10 10H310a40 40 0 0 1-40-40V180a40 40 0 0 1 40-40z" fill="${n >= 3 ? "#137a3e" : "#c62828"}"/>${textRows(a, 715, 241, sa, 'fill="#fff" text-anchor="middle"')}
-${faceAt(ENDINGS[n][0], 40, 466, 124)}<path d="M190 376v204a10 10 0 0 0 10 10h920a40 40 0 0 0 40-40V416a40 40 0 0 0-40-40z" fill="#fff"/><text x="232" y="432" font-size="38" fill="#c2185b">${esc(ENDINGS[n][0])}</text>${textRows(b, 675, 512, sb, 'fill="#2b0a17" text-anchor="middle"', 1.02)}</svg>`;
+${faceAt(ENDINGS[n][0], 40, 466, 124)}<path d="M190 376v204a10 10 0 0 0 10 10h920a40 40 0 0 0 40-40V416a40 40 0 0 0-40-40z" fill="#fff"/><text x="232" y="432" font-size="38" fill="#c2185b">${esc(ENDINGS[n][0])}</text>${textRows(b, 675, 508, sb, 'fill="#2b0a17" text-anchor="middle"', 1.02)}</svg>`;
     },
   },
 } satisfies Skin;
