@@ -38,7 +38,7 @@ ol { padding: 0; list-style: none; }
 /* ---------- header ---------- */
 
 header { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; }
-.logo { font-size: 23px; line-height: 1; color: var(--paper); text-decoration: none; }
+.logo { font-size: 23px; line-height: 1; color: var(--paper); text-decoration: none; white-space: nowrap; }
 #pips { display: flex; gap: 5px; }
 #pips li { width: 20px; height: 8px; background: var(--studio-2); }
 #pips .now { background: var(--paper); }

@@ -3,8 +3,8 @@
   --studio: #ffe500; --studio-2: #fff; --red: #ff2d2d; --yellow: #ff3d8b; --paper: #111; --ink: #111; --green: #12b76a; --soft: #3a3a2a; color-scheme: light;
 }
 [data-skin="comic"] body { font: 700 18px/1.3 "Baloo 2", system-ui, sans-serif; background: radial-gradient(circle, #ffc400 28%, transparent 30%) 0 0 / 16px 16px, #ffe500; }
-[data-skin="comic"] .logo { font: 400 29px/1 Modak, sans-serif; text-transform: none; color: #fff; -webkit-text-stroke: 7px #111; paint-order: stroke fill; letter-spacing: .02em; }
-[data-skin="comic"] #pips li { width: 21px; height: 21px; border: 3px solid #111; background: #fff; border-radius: 50%; }
+[data-skin="comic"] .logo { font: 400 25px/1 Modak, sans-serif; text-transform: none; color: #fff; -webkit-text-stroke: 5px #111; paint-order: stroke fill; letter-spacing: .02em; }
+[data-skin="comic"] #pips li { width: 19px; height: 19px; border: 3px solid #111; background: #fff; border-radius: 50%; }
 [data-skin="comic"] #pips .now { background: #22c7f0; }
 [data-skin="comic"] #pips .yes { background: #12b76a; }
 [data-skin="comic"] #pips .no { background: #ff2d2d; }
@@ -42,7 +42,7 @@
 
 .big-burst { display: block; width: 250px; margin: 0 auto; animation: boom .5s cubic-bezier(.2, 1.7, .4, 1) both; }
 .cover { overflow: hidden; border: 5px solid #111; text-align: center; background: repeating-conic-gradient(from 5deg at 50% 62%, #ff2d6f 0 10deg, #ff6f9f 10deg 20deg); }
-.cover .l1, .cover .l2 { font: 400 clamp(29px, 9.4vw, 44px)/1.05 Modak, sans-serif; color: #fff; -webkit-text-stroke: 8px #111; paint-order: stroke fill; padding: 12px 10px 0; overflow-wrap: anywhere; }
+.cover .l1, .cover .l2 { font: 400 clamp(29px, 9.4vw, 44px)/1.05 Modak, sans-serif; color: #fff; -webkit-text-stroke: 6px #111; paint-order: stroke fill; padding: 12px 10px 0; overflow-wrap: anywhere; }
 .cover .uncle { display: block; width: 170px; margin: 4px auto -4px; }
 .cover .l2 { position: relative; padding: 9px 10px 8px; background: #22c7f0; border-top: 5px solid #111; font-size: clamp(23px, 7.3vw, 34px); }
 [data-skin="comic"] .panel { border: 4px solid #111; }

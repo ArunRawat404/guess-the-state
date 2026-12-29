@@ -1,6 +1,7 @@
+// Picks the look: the comic at "/", the family chat at "/family".
 import { startGame } from "./game.ts";
-import comic from "./skins/comic.ts";
 
-document.documentElement.dataset.skin = "comic";
-startGame(comic, "");
+const family = /^\/family(\/|$)/.test(location.pathname);
+document.documentElement.dataset.skin = family ? "family" : "comic";
+startGame((family ? await import("./skins/family.ts") : await import("./skins/comic.ts")).default, family ? "/family" : "");
 document.body.hidden = false;

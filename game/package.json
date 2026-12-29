@@ -13,6 +13,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261225.1",
     "@fontsource/baloo-2": "^6.0.1",
+    "@fontsource/hind": "^6.0.0",
     "@fontsource/modak": "^6.0.0",
     "@types/node": "^26.6.12",
     "typescript": "^7.1.2",

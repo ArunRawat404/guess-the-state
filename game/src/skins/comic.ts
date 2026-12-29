@@ -30,7 +30,7 @@ const starPoints = (cx: number, cy: number, rx: number, ry: number, n = 14, inne
 const svg = (cls: string, box: string, html: string) => { const s = el("span", { className: cls, "aria-hidden": "true" }); s.innerHTML = `<svg viewBox="${box}">${html}</svg>`; return s; };
 const uncle = (m: Mood) => svg("uncle", "0 0 224 208", uncleSvg(m));
 const burst = (word: string, fill: string, cls = "burst") => svg(cls, "0 0 260 170",
-  `<polygon points="${starPoints(130, 85, 126, 81)}" fill="${fill}" ${L}/><text x="130" y="${85 + 21}" font-size="${fit(word, 176, 64, 0.52)}" text-anchor="middle" fill="#fff" stroke="#111" stroke-width="9" paint-order="stroke" stroke-linejoin="round">${word}</text>`);
+  `<polygon points="${starPoints(130, 85, 126, 81)}" fill="${fill}" ${L}/><text x="130" y="${85 + 21}" font-size="${fit(word, 176, 64, 0.52)}" text-anchor="middle" fill="#fff" stroke="#111" stroke-width="7" paint-order="stroke" stroke-linejoin="round">${word}</text>`);
 const mood = (n: number): Mood => (n >= 4 ? "happy" : n <= 1 ? "shock" : "idle");
 
 const CAPTIONS = ["Meanwhile, somewhere in India…", "That same morning…", "Nobody was ready for this…", "Suddenly…", "And then this happened…"];
