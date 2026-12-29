@@ -13,7 +13,9 @@
 .box { position: relative; margin-top: 12px; background: #fff; border: 4px solid #111; }
 .caption { width: max-content; max-width: 94%; margin: -12px 0 0 -8px; padding: 3px 12px; background: #22c7f0; border: 4px solid #111; transform: rotate(-1.5deg); font-size: 17px; line-height: 1.25; }
 [data-skin="comic"] .headline { padding: 10px 14px 14px; font: 800 clamp(23px, 6.8vw, 30px)/1.14 "Baloo 2", sans-serif; }
-[data-skin="comic"] mark { background: #ffe500; }
+/* This font's letters sit in a tall box, so the highlight and the strip are trimmed to stay off the line below. */
+[data-skin="comic"] mark { background: linear-gradient(#ffe500 0 0) 0 50% / 100% 1.08em no-repeat; }
+[data-skin="comic"] mark::after { inset: calc(50% - .54em) 0; }
 /* Uncle ji on the left. On the right: what he says, with SAHI or GALAT landing underneath it. */
 .talk { display: grid; grid-template-columns: minmax(118px, 44%) 1fr; gap: 12px; align-items: end; min-height: 168px; padding: 12px 0 0; border-bottom: 4px solid #111; }
 .uncle svg { display: block; width: 100%; }
