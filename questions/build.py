@@ -1,64 +1,36 @@
 #!/usr/bin/env python3
-"""Turn verified.json into game rounds: game/src/questions.json.  python3 questions/build.py
-
-Each round has 5 headlines from 5 different states. Rounds already published keep their number and content,
-because challenge links point at them.
-"""
-import json, random, re
+"""Turn rounds.txt and verified.json into the game's questions: game/src/questions.json.  python3 questions/build.py"""
+import json, random
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "game" / "src" / "questions.json"
-REGION = {"north": "DL HR HP JK PB RJ UK UP LA CH", "centre": "BR CG JH MP OD WB UP", "west": "GA GJ MH RJ MP", "south": "AP KA KL TN TG PY", "ne": "AR AS MN ML MZ NL SK TR"}
-REGION = {k: v.split() for k, v in REGION.items()}
-NAMES = {"DL": "Delhi", "BR": "Bihar", "GJ": "Gujarat", "KL": "Kerala", "MZ": "Mizoram"}
-CONFUSING = {"Just Trust And QR": ["MZ", "NL"], "All-Women Market": ["ML", "NL"]}  # other states with a similar true story
-FIRST = [["tie tower worker", "Mutton That Won't Cook", "Dogs own 165", "meals prepared in one kitchen", "Scorpio On The Roof"],
-         ["throws almonds", "Ronaldo Fans", "Climbs Tree And Showers", "Fist-Fight Holi", "people call each other"]]
-
-# The funniest ones. Each opens its round, because the first headline decides whether people stay.
-HOT = ["crocodile on his shoulder", "'Dubai, UAE'", "man in a dog suit", "smash 55 phones", "'Astronauts' land", "300 guards to jump", "pillow seller", "'Child Support'",
-       "759 crore", "Falls Asleep While", "Monkey drinks alcohol", "bear trick", "quietly returns it", "DNA test", "turns 1-yr younger", "bathes on roof", "costliest mango",
-       "ladoos melt", "Buffalo Gets Cake", "Remember A Ram", "Messi", "release puppies", "stone elephant", "desi jugaad", "face-scan", "Basanti"]
-heat = lambda q: next((i for i, k in enumerate(HOT) if k.lower() in q["text"].lower()), 99)
-
-
-def options(q, rng):
-    s, text = q["state"], re.sub(r"\[\[.*?\]\]", "", q["text"])
-    avoid = {s} | {c for c, n in NAMES.items() if n in text} | {c for k, v in CONFUSING.items() if k in q["text"] for c in v}
-    near = sorted({c for r in REGION.values() if s in r for c in r} - avoid - {"LA", "CH", "PY"})
-    far = sorted({c for r in REGION.values() for c in r} - avoid - set(near) - {"LA", "CH", "PY"})
-    out = [s] + rng.sample(near, 2) + rng.sample(far, 1)
-    rng.shuffle(out)
-    return out
+FAMILY = {"Fufaji", "Bua", "Mummy", "Papa", "Chotu"}
 
 
 def main():
     good = [q for q in json.loads((HERE / "verified.json").read_text()) if q["ok"]]
-    rounds = json.loads(OUT.read_text()) if OUT.exists() else []
-    used = {q["t"] for r in rounds for q in r}
-    pool = [q for q in good if q["text"] not in used]
-    rng = random.Random(404 + len(rounds))
-    make = lambda q: {"t": q["text"], "s": q["state"], "o": options(q, rng), "p": q["source"].split(" | ")[0], "u": q["url"], "d": (q["date"] or "")[:7]}
-    if not rounds:
-        for keys in FIRST:
-            qs = [next(q for q in pool if k in q["text"]) for k in keys]
-            pool = [q for q in pool if q not in qs]
-            rounds.append([make(q) for q in qs])
-    rng.shuffle(pool)
-    while True:
-        by = {}
-        for q in pool: by.setdefault(q["state"], []).append(q)
-        if len(by) < 5: break
-        states = sorted(by, key=lambda s: (-len(by[s]), rng.random()))[:5]  # states with most left go first, so none pile up
-        qs = [by[s][0] for s in states]
-        top = min((q for q in pool if q["state"] in states), key=heat)  # one strong opener per round
-        qs = [top] + [q for q in qs if q["state"] != top["state"]]
-        pool = [q for q in pool if q not in qs]
-        rounds.append([make(q) for q in qs])
+    lines = [l for l in (HERE / "rounds.txt").read_text().splitlines() if l.strip() and not l.startswith("#")]
+    questions, used = [], set()
+    for n, line in enumerate(lines):
+        level, key, wrong, *joke = (x.strip() for x in line.split(" | "))
+        hits = [q for q in good if key.lower() in q["text"].lower().replace('"', "'")]
+        if len(hits) != 1 or hits[0]["text"] in used: raise SystemExit(f"{key!r} matches {len(hits)} headlines, or is used twice")
+        q, wrong = hits[0], wrong.split()
+        used.add(q["text"])
+        options = [q["state"], *wrong]
+        if len(set(options)) != 4 or level not in "EMW": raise SystemExit(f"Check the level and the wrong states for {key!r}")
+        if joke and joke[0].split(":")[0] not in FAMILY: raise SystemExit(f"Who says the joke for {key!r}?")
+        random.Random(f"{q['text']}{n}").shuffle(options)
+        questions.append({"t": q["text"], "s": q["state"], "o": options, "p": q["source"].split(" | ")[0], "u": q["url"], "d": (q["date"] or "")[:7], "l": level, **({"j": joke[0]} if joke else {})})
+    rounds = [questions[i:i + 5] for i in range(0, len(questions), 5)]
+    for i, r in enumerate(rounds, 1):
+        if len(r) != 5 or len({q["s"] for q in r}) != 5: raise SystemExit(f"Round {i} needs five headlines from five different states")
     OUT.write_text(json.dumps(rounds, ensure_ascii=False, separators=(",", ":")))
-    print(f"{len(rounds)} rounds, {sum(map(len, rounds))} questions, {len(pool)} left over, {OUT.stat().st_size / 1024:.0f} KB")
-    print("states covered:", len({q['s'] for r in rounds for q in r}))
+    levels = "".join(q["l"] for q in questions)
+    spots = [[q["o"].index(q["s"]) for q in questions].count(k) for k in range(4)]
+    print(f"{len(rounds)} rounds, {len(questions)} questions. Easy {levels.count('E')}, medium {levels.count('M')}, weird {levels.count('W')}. Unused headlines: {len(good) - len(used)}")
+    print("right answer is in each position this often:", spots)
 
 
 if __name__ == "__main__":
