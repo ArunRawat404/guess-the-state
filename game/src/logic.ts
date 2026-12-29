@@ -1,0 +1,71 @@
+// Rules shared by the page and the server. No browser or network code here, so it can be tested on its own.
+import { STATES } from "./states.ts";
+
+export interface Question { t: string; s: string; o: string[]; p: string; u: string; d: string }
+export interface Challenge { round: number; score: number; state: string | null; name: string }
+export interface StateRow { state: string; plays: number; points: number }
+
+export const ROUND_SIZE = 5;
+export const MIN_PLAYS = 10; // a state needs this many players before it gets a rank
+const DAY = 86_400_000;
+const IST = 5.5 * 3_600_000;
+const LAUNCH = Date.UTC(2026, 11, 31);
+
+/** Today's date in India, such as "2026-12-31". */
+export const indiaDay = (now: number): string => new Date(now + IST).toISOString().slice(0, 10);
+
+/** Everyone in India gets the same first round on the same day. */
+export const todaysRound = (now: number, rounds: number): number => {
+  const days = Math.floor((Date.parse(indiaDay(now)) - LAUNCH) / DAY);
+  return Math.max(days, 0) % rounds;
+};
+
+export const cleanName = (raw: string): string =>
+  raw.normalize("NFC").replace(/[^\p{L}\p{M}\p{N} .'-]/gu, "").replace(/\s+/g, " ").trim().slice(0, 16).trim();
+
+export const challengeQuery = (c: Challenge): string => {
+  const q = new URLSearchParams({ r: String(c.round + 1), s: String(c.score) });
+  if (c.state) q.set("st", c.state);
+  if (c.name) q.set("n", c.name);
+  return "?" + q.toString();
+};
+
+/** Reads a challenge link. Anything odd in it is ignored, since anyone can edit a link. */
+export const readChallenge = (search: string, rounds: number): Challenge | null => {
+  const q = new URLSearchParams(search);
+  const round = Number(q.get("r")), score = Number(q.get("s") ?? NaN), st = q.get("st") ?? "";
+  if (!Number.isInteger(round) || round < 1 || round > rounds) return null;
+  if (!Number.isInteger(score) || score < 0 || score > ROUND_SIZE) return null;
+  return { round: round - 1, score, state: st in STATES ? st : null, name: cleanName(q.get("n") ?? "") };
+};
+
+export const average = (r: StateRow): number => (r.plays ? r.points / r.plays : 0);
+
+/** Ranked states first by average score, then the ones still short of players, closest first. */
+export const rankStates = (rows: StateRow[]): { ranked: StateRow[]; waiting: StateRow[] } => ({
+  ranked: rows.filter((r) => r.plays >= MIN_PLAYS).sort((a, b) => average(b) - average(a) || b.plays - a.plays),
+  waiting: rows.filter((r) => r.plays > 0 && r.plays < MIN_PLAYS).sort((a, b) => b.plays - a.plays),
+});
+
+/** One line that gives the player a reason to bring someone from their state. */
+export const rallyLine = (rows: StateRow[], state: string): string => {
+  const name = STATES[state], { ranked } = rankStates(rows);
+  const i = ranked.findIndex((r) => r.state === state);
+  if (i < 0) {
+    const left = MIN_PLAYS - (rows.find((r) => r.state === state)?.plays ?? 0);
+    return `${name} needs ${left} more ${left === 1 ? "player" : "players"} to get on the board.`;
+  }
+  if (i === 0) return ranked.length > 1 ? `${name} is #1. ${STATES[ranked[1].state]} is right behind.` : `${name} is #1. Nobody else has shown up yet.`;
+  return `${name} is #${i + 1}, just behind ${STATES[ranked[i - 1].state]}.`;
+};
+
+/** Splits "In [[Goa]], a man" into plain and blacked-out parts. */
+export const headlineParts = (t: string): { text: string; hidden: boolean }[] =>
+  t.split(/(\[\[.*?\]\])/).filter(Boolean).map((p) => (p.startsWith("[[") ? { text: p.slice(2, -2), hidden: true } : { text: p, hidden: false }));
+
+export const isPlay = (b: unknown, rounds: Question[][]): b is { pid: string; r: number; a: number[]; st: string } => {
+  const x = b as { pid?: unknown; r?: unknown; a?: unknown; st?: unknown } | null;
+  return !!x && typeof x.pid === "string" && /^[0-9a-f-]{36}$/.test(x.pid) && Number.isInteger(x.r) && (x.r as number) >= 0 && (x.r as number) < rounds.length
+    && typeof x.st === "string" && Object.hasOwn(STATES, x.st)
+    && Array.isArray(x.a) && x.a.length === ROUND_SIZE && x.a.every((n) => Number.isInteger(n) && n >= 0 && n < 4);
+};

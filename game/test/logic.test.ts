@@ -1,0 +1,52 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import * as L from "../src/logic.ts";
+import { STATES, stateFromRegion } from "../src/states.ts";
+
+const rounds: L.Question[][] = JSON.parse(readFileSync(new URL("../src/questions.json", import.meta.url), "utf8"));
+
+test("every question is playable", () => {
+  const seen = new Set<string>();
+  for (const r of rounds) {
+    assert.equal(r.length, 5);
+    assert.equal(new Set(r.map((q) => q.s)).size, 5, "five different states in a round");
+    for (const q of r) {
+      assert.equal(new Set(q.o).size, 4, q.t);
+      assert.ok(q.o.includes(q.s) && q.o.every((c) => c in STATES), q.t);
+      assert.match(q.u, /^https?:\/\/(?!www\.google)/, q.t);
+      const shown = L.headlineParts(q.t).filter((p) => !p.hidden).map((p) => p.text).join(" ");
+      assert.ok(!shown.includes(STATES[q.s]), "answer is visible: " + q.t);
+      assert.ok(!seen.has(q.t), "repeated: " + q.t); seen.add(q.t);
+    }
+  }
+});
+test("the day changes at midnight in India", () => {
+  assert.equal(L.indiaDay(Date.parse("2026-12-31T18:29:59Z")), "2026-12-31");
+  assert.equal(L.indiaDay(Date.parse("2026-12-31T18:30:00Z")), "2027-01-01");
+  assert.equal(L.todaysRound(Date.parse("2026-12-29T06:00:00Z"), 15), 0);
+  assert.equal(L.todaysRound(Date.parse("2027-01-01T06:00:00Z"), 15), 1);
+  assert.equal(L.todaysRound(Date.parse("2027-01-15T06:00:00Z"), 15), 0);
+});
+test("challenge links survive a round trip and ignore junk", () => {
+  const c = { round: 3, score: 0, state: "KL", name: "Arun" };
+  assert.deepEqual(L.readChallenge(L.challengeQuery(c), 15), c);
+  for (const bad of ["", "?r=99&s=3", "?r=1", "?r=1&s=9", "?r=1.5&s=2", "?r=x&s=2"]) assert.equal(L.readChallenge(bad, 15), null, bad);
+  const odd = L.readChallenge("?r=1&s=2&st=constructor&n=%3Cimg%20src%3Dx%3E" + "a".repeat(50), 15)!;
+  assert.equal(odd.name.includes("<"), false); assert.ok(odd.name.length <= 16);
+});
+test("names keep Indian scripts", () => assert.equal(L.cleanName("  अरुण  रावत! "), "अरुण रावत"));
+test("small states need ten players, then the best average leads", () => {
+  const rows = [{ state: "UP", plays: 500, points: 1500 }, { state: "GA", plays: 10, points: 40 }, { state: "SK", plays: 3, points: 15 }];
+  const { ranked, waiting } = L.rankStates(rows);
+  assert.deepEqual(ranked.map((r) => r.state), ["GA", "UP"]); assert.deepEqual(waiting.map((r) => r.state), ["SK"]);
+  assert.match(L.rallyLine(rows, "SK"), /7 more players/); assert.match(L.rallyLine(rows, "UP"), /#2, just behind Goa/); assert.match(L.rallyLine([], "KL"), /10 more/);
+});
+test("the server refuses made-up plays", () => {
+  const ok = { pid: "123e4567-e89b-12d3-a456-426614174000", r: 0, a: [0, 1, 2, 3, 0], st: "KL" };
+  assert.ok(L.isPlay(ok, rounds));
+  for (const bad of [null, {}, { ...ok, pid: "x" }, { ...ok, r: 99 }, { ...ok, a: [0, 1] }, { ...ok, a: [0, 1, 2, 3, 9] }, { ...ok, st: "XX" }, { ...ok, st: "toString" }]) assert.ok(!L.isPlay(bad, rounds));
+});
+test("region codes map to states", () => {
+  assert.equal(stateFromRegion("IN", "OR"), "OD"); assert.equal(stateFromRegion("IN", "KL"), "KL"); assert.equal(stateFromRegion("US", "KL"), null);
+});
