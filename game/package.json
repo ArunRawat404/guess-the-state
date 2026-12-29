@@ -15,6 +15,7 @@
     "@fontsource/baloo-2": "^6.0.1",
     "@fontsource/hind": "^6.0.0",
     "@fontsource/lilita-one": "^6.0.0",
+    "@fontsource/lobster": "^6.0.1",
     "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^26.6.12",
     "typescript": "^7.1.2",

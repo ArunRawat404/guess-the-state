@@ -48,6 +48,25 @@
 .typing i:nth-child(2) { animation-delay: .2s; } .typing i:nth-child(3) { animation-delay: .4s; }
 @keyframes dot { to { transform: translateY(-5px); } }
 
+/* ---------- Papa's good morning picture ---------- */
+.pic .bubble { width: 84%; padding: 6px 6px 7px; } .pic .who { padding: 0 8px 3px; }
+.later { animation: pop .22s .75s ease-out backwards; }
+.gm { position: relative; border-radius: 13px; overflow: hidden; text-align: center; color: #fff; }
+.gm svg { display: block; width: 100%; }
+.gm-text { position: absolute; inset: 9% 0 auto; font: 400 clamp(32px, 10.6vw, 45px)/1.1 Lobster, cursive; background: linear-gradient(100deg, #d5004f 35%, #fff 50%, #d5004f 65%) 0 0 / 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 2px 2px #7a123680); animation: gm-shine 3.2s linear infinite; }
+.night .gm-text { background-image: linear-gradient(100deg, #ffe680 35%, #fff 50%, #ffe680 65%); filter: drop-shadow(0 2px 3px #000); }
+.gm-deep { position: absolute; inset: auto 22% 6%; font: 700 15px/1.2 Hind, sans-serif; text-shadow: 0 1px 3px #0b3d1c, 0 0 2px #0b3d1c; }
+.gm-tag { position: absolute; left: 7px; top: 7px; padding: 1px 7px; border-radius: 9px; background: #2b0a17b3; font: 700 12px/1.4 Hind, sans-serif; }
+.gm-rays { animation: gm-spin 26s linear infinite; }
+.gm-sway { animation: gm-sway 2.6s ease-in-out infinite alternate; transform-origin: 0 50px; }
+.gm-spark { animation: gm-twinkle 1.7s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.gm-fly { animation: gm-flap .32s ease-in-out infinite alternate; }
+@keyframes gm-shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@keyframes gm-spin { to { transform: rotate(360deg); } }
+@keyframes gm-sway { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+@keyframes gm-twinkle { 0%, 100% { transform: scale(.2); opacity: .2; } 50% { transform: scale(1); opacity: 1; } }
+@keyframes gm-flap { to { transform: scaleX(.45); } }
+
 /* ---------- answer tray ---------- */
 [data-skin="family"] body:has(.tray) { padding-bottom: 0; }
 [data-skin="family"] #app:has(.tray) { display: flex; flex-direction: column; min-height: calc(100dvh - 58px); }
@@ -80,4 +99,4 @@
 [data-skin="family"] .whatsapp, [data-skin="family"] .pair button { border-radius: 18px; font-size: 20px; color: var(--ink); }
 [data-skin="family"] .pair button { background: #fff; border-color: var(--wine); color: var(--wine); font-size: 18px; }
 [data-skin="family"] .table li { border-color: #f2d3c6; border-radius: 10px; }
-@media (prefers-reduced-motion: reduce) { .msg, .typing i, .react { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .msg, .later, .typing i, .react, .gm * { animation: none; } }

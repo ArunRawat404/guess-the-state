@@ -2,6 +2,7 @@ import "@fontsource/hind/latin-400.css";
 import "@fontsource/hind/latin-700.css";
 import "@fontsource/hind/devanagari-400.css";
 import "@fontsource/hind/devanagari-700.css";
+import "@fontsource/lobster/latin-400.css";
 import font from "@fontsource/hind/files/hind-latin-700-normal.woff2?url";
 import "../style.css";
 import "./family.css";
@@ -10,6 +11,7 @@ import { titleOf } from "../logic.ts";
 import { STATES } from "../states.ts";
 import { familyResult, myLine, VERDICTS } from "./family-card.ts";
 import { faceSvg, type Member } from "./family-faces.ts";
+import { greeting } from "./family-morning.ts";
 
 const SENDERS: Member[] = ["Fufaji", "Bua", "Chotu", "Mummy", "Papa"];
 /** What they say about a headline that has no line of its own in questions/rounds.txt. */
@@ -26,19 +28,23 @@ const face = (who: Member, cls = "face") => { const f = el("span", { className: 
 const bubble = (who: Member | null, inside: Child[], cls = "", more = false) => el("div", { className: `msg ${who ? "them" : "me"} ${cls}` },
   who && (more ? el("span", { className: "face none" }) : face(who)), el("div", { className: "bubble" }, ...inside));
 const name = (who: Member) => el("b", { className: "who " + who.toLowerCase() }, who);
-const chip = (text: string) => el("p", { className: "chip" }, text);
+const chip = (text: string, cls = "") => el("p", { className: "chip" + cls }, text);
 /** The white tray at the bottom. The Mindcase badge covers the right end of its last line, so that text keeps to the left. */
 const tray = (...inside: Child[]) => el("div", { className: "tray" }, el("div", { className: "tray-box" }, ...inside),
   el("p", { className: "tiny" }, "Real headlines, found with ", el("a", { href: "https://mindcase.co", target: "_blank", rel: "noopener" }, "Mindcase")));
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const pause = (ms: number) => new Promise((r) => setTimeout(r, calm ? 0 : ms));
 const down = () => scrollTo({ top: document.documentElement.scrollHeight, behavior: calm ? "auto" : "smooth" });
+let greeted = false; // Papa's picture comes once per visit
 
 const ask = async (a: Ask, app: HTMLElement) => {
-  let chat = app.querySelector<HTMLElement>(".chat");
+  let chat = app.querySelector<HTMLElement>(".chat"), hello = false;
   if (!chat || a.index === 0) {
     chat = el("div", { className: "chat", "aria-live": "polite" });
-    if (a.index === 0) chat.append(chip("Fufaji added you"));
+    if (a.index === 0 && !greeted) {
+      greeted = hello = true;
+      chat.append(chip("Fufaji added you"), bubble("Papa", [name("Papa"), greeting()], "pic"));
+    }
     app.replaceChildren(chat);
   }
   app.querySelector(".tray")?.remove();
@@ -63,11 +69,12 @@ const ask = async (a: Ask, app: HTMLElement) => {
     bar.querySelector(".tray-box")!.replaceChildren(next, a.source()); down(); next.focus({ preventScroll: true });
   };
 
-  chat.append(chip(a.q.d ? `Real news · ${month(a.q.d)}` : "Real news"),
-    bubble(sender, [name(sender), el("small", { className: "fwd" }, "Forwarded many times"), a.headline], "news-msg", true),
-    bubble(sender, [el("p", {}, joke ?? HOOKS[SENDERS.indexOf(sender)])]));
+  const later = hello ? " later" : "";
+  chat.append(chip(a.q.d ? `Real news · ${month(a.q.d)}` : "Real news", later),
+    bubble(sender, [name(sender), el("small", { className: "fwd" }, "Forwarded many times"), a.headline], "news-msg" + later, true),
+    bubble(sender, [el("p", {}, joke ?? HOOKS[SENDERS.indexOf(sender)])], later));
   app.append(bar);
-  if (a.index) down(); else scrollTo(0, 0);
+  if (hello) { scrollTo(0, 0); await pause(800); if (!done) down(); } else if (a.index) down(); else scrollTo(0, 0);
 };
 
 export default {
