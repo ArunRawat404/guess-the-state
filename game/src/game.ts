@@ -67,9 +67,12 @@ const call = async <T>(path: string, body?: unknown): Promise<T | null> => {
   } catch { return null; }
 };
 
-const badge = (what: "start" | "finish") => (window as unknown as { mindcase?: Record<string, (() => void) | undefined> }).mindcase?.[what]?.();
+// Mindcase counts a user from these two calls. They wait for its script, so a quick or returning player is never missed.
 const badgeKey = import.meta.env.VITE_BADGE_KEY as string | undefined;
-if (badgeKey) document.head.append(el("script", { src: "https://api.mindcase.co/badge.js", "data-key": badgeKey, defer: true }));
+const badgeReady = new Promise<void>((done) => { if (badgeKey) document.head.append(el("script", { src: "https://api.mindcase.co/badge.js", "data-key": badgeKey, defer: true, onload: () => done() })); });
+let started = false;
+const badge = (what: "start" | "finish") => void badgeReady.then(() => (window as unknown as { mindcase?: Record<string, (() => void) | undefined> }).mindcase?.[what]?.());
+const badgeStart = () => { if (!started) { started = true; badge("start"); } };
 
 // ---------- game state ----------
 
@@ -100,6 +103,8 @@ const load = (r: number) => {
   info = call<StartInfo>("/api/start?r=" + r).then((d) => { if (d) { table = d.table; guess = d.region; } return d; });
 };
 const begin = (r: number) => { answers = []; replayed = false; load(r); question(); };
+/** Where the player is, kept until they see their score. If they leave to read the news, they come back to the same spot. */
+const spot = () => store.get<{ r: number; a: number[] } | null>("spot", null);
 
 // ---------- playing ----------
 
@@ -114,8 +119,9 @@ const question = () => {
     dare: challenge && round === challenge.round && i === 0 ? challenge : null,
     answer: (n) => {
       if (answers.length !== i) return correct(i);
-      if (i === 0) badge("start");
+      badgeStart();
       answers.push(n);
+      store.set("spot", { r: round, a: answers });
       drawPips();
       navigator.vibrate?.(correct(i) ? 20 : [30, 40, 30]);
       headline.querySelectorAll(".bar").forEach((b, k) => b.replaceWith(el("mark", {}, hidden[k].text)));
@@ -123,7 +129,7 @@ const question = () => {
       return correct(i);
     },
     next: () => { if (answers.length === i + 1) (last ? result : question)(); },
-    source: () => el("p", { className: "source" }, el("a", { href: q.u, target: "_blank", rel: "noopener" }, `Read it on ${q.p}`), " · ", reportButton(round, i)),
+    source: () => el("p", { className: "source" }, el("a", { href: q.u, target: "_blank", rel: "noopener" }, `Read it on ${q.p} ↗`), reportButton(round, i)),
     fact: () => {
       const p = el("p", { className: "fact" });
       void info.then((d) => { if (d?.stats && d.stats.plays >= 20) p.textContent = `${Math.round((1 - d.stats["q" + i] / d.stats.plays) * 100)}% of players got this wrong.`; });
@@ -158,14 +164,15 @@ export const dareLine = (d: Challenge) => el("p", { className: "dare" }, el("str
   d.state ? ` for ${STATES[d.state]}. ` : ". ", "Same five headlines. Beat it.");
 
 const reportButton = (r: number, q: number) => {
-  const b = el("button", { type: "button", className: "link", onclick: () => { b.disabled = true; b.textContent = "Reported, thanks"; void call("/api/report", { r, q }); } }, "Report");
+  const b = el("button", { type: "button", className: "link", onclick: () => { b.disabled = true; b.textContent = "Thanks, we'll check it"; void call("/api/report", { r, q }); } }, "Report a mistake");
   return b;
 };
 
 // ---------- result ----------
 
 const result = () => {
-  if (!replayed) badge("finish");
+  if (!replayed) { badgeStart(); badge("finish"); }
+  store.set("spot", null);
   drawPips();
   const n = score(), mine = store.get<string | null>("state", null);
   const versus = !challenge || challenge.round !== round ? null : (n > challenge.score ? `You beat ${challenge.name || "your friend"}, ${n} to ${challenge.score}.`
@@ -263,10 +270,15 @@ export const startGame = (s: Skin, path: string) => {
   const waiting = store.get<Play | null>("waiting", null);
   if (waiting) void send(waiting);
 
+  const left = spot();
   const own = !!challenge && store.get("mine", "") === location.search; // reopening your own link is not a challenge
   const before = challenge ? store.get<number[] | null>("round" + challenge.round, null) : null;
   const first = challenge && !before ? challenge.round : nextRound();
-  if (challenge && before) {
+  if (left?.a.length && ROUNDS[left.r] && (!challenge || own || challenge.round === left.r)) {
+    if (own) challenge = null;
+    answers = left.a; load(left.r);
+    if (answers.length < ROUND_SIZE) question(); else result();
+  } else if (challenge && before) {
     answers = before; replayed = true; load(challenge.round);
     if (own) challenge = null;
     result();
