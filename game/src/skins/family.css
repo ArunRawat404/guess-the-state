@@ -1,6 +1,6 @@
 /* A family chat. The conversation keeps growing as you play, and the answers sit in a tray at the bottom. */
 :root[data-skin="family"] {
-  --studio: #fbe9da; --studio-2: #fff; --red: #c62828; --yellow: #ffc93c; --paper: #2b0a17; --ink: #2b0a17; --green: #137a3e; --soft: #6d4450; --wine: #7a1236; color-scheme: light;
+  --studio: #fbe9da; --studio-2: #fff; --red: #c62828; --yellow: #ffc93c; --paper: #2b0a17; --ink: #2b0a17; --green: #137a3e; --soft: #6d4450; --wine: #7a1236; --screen: 100dvh; color-scheme: light;
 }
 [data-skin="family"] body {
   font: 400 18px/1.4 Hind, system-ui, sans-serif;
@@ -69,7 +69,7 @@
 
 /* ---------- answer tray ---------- */
 [data-skin="family"] body:has(.tray) { padding-bottom: 0; }
-[data-skin="family"] #app:has(.tray) { display: flex; flex-direction: column; min-height: calc(100dvh - 58px); }
+[data-skin="family"] #app:has(.tray) { display: flex; flex-direction: column; min-height: calc(var(--screen) - 58px); }
 #app:has(.tray) .chat { flex: 1; justify-content: flex-end; }
 #app:has(.tray) ~ footer { display: none; }
 .tray { position: sticky; bottom: 0; z-index: 2; margin: 0 -14px; padding: 12px 14px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-radius: 22px 22px 0 0; box-shadow: 0 -3px 16px #7a12361f; }
@@ -106,3 +106,24 @@
 [data-skin="family"] .pair button { background: #fff; border-color: var(--wine); color: var(--wine); font-size: 18px; }
 [data-skin="family"] .table li { border-color: #f2d3c6; border-radius: 10px; }
 @media (prefers-reduced-motion: reduce) { .msg, .later, .typing i, .react, .gm * { animation: none; } }
+
+/* ---------- big screens: the chat is inside a phone ---------- */
+@media (min-width: 700px) {
+  :root[data-skin="family"] { --wide: 456px; --tall: min(920px, 100dvh - 28px); --screen: calc(var(--tall) - 24px); background: radial-gradient(circle at 30% 20%, #a3204f, #4d0820 75%); }
+  [data-skin="family"] body { border: 12px solid #15060c; border-radius: 50px; box-shadow: 0 0 0 2px #5b3a47, 0 30px 70px #00000080; }
+  [data-skin="family"] #beside { color: #fff; }
+  #beside h2 { font: 700 46px/1.05 Hind, sans-serif; }
+  [data-skin="family"] #beside > p { margin-top: 10px; font-size: 20px; line-height: 1.35; color: #ffd9e4; }
+  #beside ul { display: grid; gap: 14px; margin: 26px 0 0; padding: 0; list-style: none; }
+  #beside li { display: flex; align-items: center; gap: 14px; font-size: 17px; line-height: 1.3; color: #ffd9e4; }
+  #beside li b { display: block; font-size: 19px; color: #fff; }
+  #beside .face { width: 50px; height: 50px; }
+}
+/* The phone's own top line: the time, the camera and a battery that needs charging. */
+@media (min-width: 700px) and (min-height: 700px) {
+  [data-skin="family"] header { padding-top: 36px; background: var(--wine) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='24'%3E%3Crect width='96' height='24' rx='12' fill='%2315060c'/%3E%3C/svg%3E") 50% 7px no-repeat; }
+  [data-skin="family"] header::before, [data-skin="family"] header::after { position: absolute; top: 8px; font: 700 15px/1.4 Hind, sans-serif; color: #fff; }
+  [data-skin="family"] header::before { content: "5:04"; left: 14px; }
+  [data-skin="family"] header::after { content: "4G  9%"; right: 14px; white-space: pre; }
+  [data-skin="family"] #app:has(.tray) { min-height: calc(var(--screen) - 86px); }
+}

@@ -31,6 +31,7 @@ const turn = (a: Ask) => (a.round + a.index) % 5;
 
 export default {
   name: "Masala Comic",
+  beside: () => [el("h2", {}, "Guess the State"), el("p", { className: "speech" }, "Real news. Real states. I will be judging you."), uncle("cool")],
   ask: classic({
     frame: (h, a) => el("div", { className: "page" },
       el("article", { className: "box" }, el("p", { className: "caption" }, "100% real news" + (a.q.d ? ` · ${month(a.q.d)}` : "")), h),

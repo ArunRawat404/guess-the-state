@@ -122,4 +122,18 @@ input::placeholder { color: var(--soft); opacity: 1; }
 footer { margin-top: 34px; padding-right: 0; color: var(--soft); font-size: 15px; }
 footer p + p { margin-top: 6px; }
 
+/* ---------- big screens ---------- */
+
+/* The two themes sit in a frame that scrolls on its own: a phone for the chat, a comic page for uncle ji. */
+#beside { display: none; }
+@media (min-width: 700px) {
+  :root:is([data-skin="family"], [data-skin="comic"]) { display: grid; place-items: center; height: 100%; overflow: hidden; }
+  :is([data-skin="family"], [data-skin="comic"]) body { position: relative; box-sizing: border-box; width: var(--wide); height: var(--tall); min-height: 0; overflow: hidden auto; scrollbar-width: none; }
+}
+/* Room for something next to the frame. Together they are centred. */
+@media (min-width: 1080px) {
+  :is([data-skin="family"], [data-skin="comic"]) body { margin-left: 440px; }
+  :is([data-skin="family"], [data-skin="comic"]) #beside { display: block; position: fixed; top: 50%; left: calc(50% - (var(--wide) + 440px) / 2); width: 370px; margin: 0; transform: translateY(-50%); }
+}
+
 @media (prefers-reduced-motion: reduce) { mark::after { animation-duration: .01s; } }

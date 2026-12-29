@@ -43,6 +43,8 @@ export interface Skin {
   invite: (i: Invite, app: HTMLElement) => void;
   /** What sits in the top left corner, if not the plain name of the game. */
   brand?: () => Node[];
+  /** What stands next to the game on wide screens. */
+  beside?: () => Node[];
 }
 export type Theme = "comic" | "family";
 export interface Setup {
@@ -68,8 +70,10 @@ export const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<
   n.append(...kids.filter((k): k is Node | string => k !== null && k !== false));
   return n;
 };
-export const scrollPage = (to: "top" | "end", smooth = false) =>
-  scrollTo({ top: to === "top" ? 0 : document.documentElement.scrollHeight, behavior: smooth ? "smooth" : "instant" });
+/** Scrolls to the top or the end. On big screens the game sits in a frame with its own scroll, so both are moved. */
+export const scrollPage = (to: "top" | "end", smooth = false) => {
+  for (const box of [document.documentElement, document.body]) box.scrollTo({ top: to === "top" ? 0 : box.scrollHeight, behavior: smooth ? "smooth" : "instant" });
+};
 export const month = (d: string) => new Date(d + "-01T00:00:00Z").toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
 
 export const store = {
@@ -364,6 +368,7 @@ const allDone = () => {
 const logo = document.querySelector<HTMLElement>(".logo")!, plainLogo = logo.textContent!;
 const drawHeader = (s: Setup) => {
   logo.replaceChildren(...(skin.brand?.() ?? [plainLogo]));
+  document.getElementById("beside")!.replaceChildren(...(skin.beside?.() ?? []));
   const b = document.getElementById("theme") as HTMLButtonElement;
   const other: Theme = theme === "comic" ? "family" : "comic";
   b.innerHTML = `<span class="pic">${s.icon[other]}</span><span class="word">${s.label[other]}</span>`;

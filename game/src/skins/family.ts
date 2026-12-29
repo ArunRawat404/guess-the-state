@@ -93,9 +93,13 @@ const ask = async (a: Ask, app: HTMLElement) => {
   if (first) { scrollPage("top"); await pause(800); if (!done) down(); await document.fonts.ready; if (!done) down(); } else down(a.past.length > 0);
 };
 
+const MEMBERS: [Member, string][] = [["Papa", "Sends good morning before sunrise"], ["Fufaji", "Forwards everything, checks nothing"], ["Mummy", "Has read the news. Has made lunch"], ["Bua", "Wants to know about your wedding"], ["Chotu", "On mute since 2021"]];
+
 export default {
   name: "Family Group",
   brand: () => [el("span", { className: "group", "aria-hidden": "true" }, face("Mummy"), face("Papa")), el("span", {}, el("b", {}, "Family Group 🙏"), el("small", {}, "Guess the State"))],
+  beside: () => [el("h2", {}, "Guess the State"), el("p", {}, "Real Indian headlines. One very confident family. Which state did it happen in?"),
+    el("ul", {}, ...MEMBERS.map(([who, line]) => el("li", {}, face(who), el("span", {}, el("b", {}, who), line))))],
   ask: (a, app) => void ask(a, app),
   head: (n, versus) => [el("div", { className: "chat" }, bubble(null, [el("p", { className: "big" }, `${n}/5`), el("span", { className: "react" }, n >= 3 ? "❤️ 5" : "😂 5")], n >= 3 ? "yes" : "no"),
     versus ? bubble("Chotu", [name("Chotu"), el("p", {}, versus)]) : bubble("Bua", [name("Bua"), el("p", {}, `So you are ${titleOf(n).full}. Send this to everyone.`)]))],
