@@ -64,6 +64,8 @@ export const shareText = (opener: string, qs: Question[], answers: number[], lin
   const { missed, headline } = shared(qs, answers);
   return `${opener}\n\n"${headline}"\n\nWhich state? ${missed ? "I got it wrong. Your turn:" : "I got it right. Can you?"}\n${link}`.trim();
 };
+export const shareTitle = (qs: Question[], answers: number[]): string => `Which Indian state? "${shared(qs, answers).headline}"`;
+export const shortOpener = (score: number): string => (score >= 3 ? `😎 I got ${score}/5. I'm ${titleOf(score).full}.` : `😭 I'm officially ${titleOf(score).full}.`);
 
 /** "You did better than 64% of players", from how many people got each score. Null until enough people have played. */
 export const standing = (score: number, stats: Record<string, number> | null): string | null => {

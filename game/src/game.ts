@@ -2,7 +2,7 @@
 import data from "./questions.json";
 import { cardPng } from "./card.ts";
 import {
-  average, challengeQuery, cleanName, headlineParts, MIN_PLAYS, rallyLine, rankStates, readChallenge, ROUND_SIZE, shareText, standing, todaysRound, uncleRemoves,
+  average, challengeQuery, cleanName, headlineParts, MIN_PLAYS, rallyLine, rankStates, readChallenge, ROUND_SIZE, shareText, shareTitle, shortOpener, standing, todaysRound, uncleRemoves,
   type Question, type StateRow,
 } from "./logic.ts";
 import { STATES } from "./states.ts";
@@ -264,6 +264,15 @@ const reportButton = (r: number, q: number) => {
 
 // ---------- result ----------
 
+const icon = (d: string) => `<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${d}</svg>`;
+const PLACE_ICONS: Record<string, string> = {
+  X: icon('<path d="M18.900 1.150h3.680l-8.040 9.190L24 22.850h-7.410l-5.800-7.590-6.640 7.590H.470l8.600-9.830L0 1.150h7.590l5.250 6.940zM17.610 20.640h2.040L6.490 3.240H4.300z"/>'),
+  Telegram: icon('<path d="M22 4.200 18.800 19.300c-.2 1-.9 1.300-1.800.8l-4.900-3.600-2.400 2.300c-.3.300-.5.500-1 .5l.4-5 9.100-8.200c.4-.4-.1-.6-.6-.2L6.300 13 1.500 11.500c-1-.3-1-1 .2-1.500L20.500 2.800c.9-.3 1.700.2 1.500 1.400z"/>'),
+  Reddit: icon('<path fill-rule="evenodd" d="M13.300 7.600 14.200 3.900l2.900.7a1.900 1.900 0 1 0 .3-1.300L13.600 2.400a.7.700 0 0 0-.9.500L11.600 7.600C8.800 7.700 6.300 8.500 4.500 9.800a2.500 2.500 0 1 0-2.700 4.100C2 18 6.400 21.300 12 21.300S22 18 22.200 13.900a2.500 2.500 0 1 0-2.700-4.100c-1.700-1.200-3.900-2-6.200-2.200zM8.300 11.600a1.600 1.600 0 1 1 0 3.200 1.600 1.600 0 0 1 0-3.200zm7.400 0a1.600 1.600 0 1 1 0 3.200 1.600 1.600 0 0 1 0-3.200zM8.200 16.700c2.200 1.500 5.400 1.500 7.600 0l.8 1.100c-2.700 1.900-6.500 1.900-9.200 0z"/>'),
+  Facebook: icon('<path d="M14 23v-9h3.300l.6-4H14V7.600c0-1.200.5-2 2.100-2H18V2.200C17.500 2.100 16.500 2 15.300 2 12.100 2 10 3.900 10 7.200V10H6.500v4H10v9z"/>'),
+  More: icon('<circle cx="5" cy="12" r="2.300"/><circle cx="12" cy="12" r="2.300"/><circle cx="19" cy="12" r="2.300"/>'),
+};
+
 const finish = () => { started(); badge("finish"); note("finish"); result(); };
 
 const result = () => {
@@ -308,10 +317,22 @@ const count = async (st: string, body: HTMLElement) => {
     store.set("mine", [...new Set([...store.get<string[]>("mine", []), location.search])].slice(-60));
     // WhatsApp's short wa.me link breaks emoji, this longer address doesn't.
     whatsapp.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(message());
+    links.forEach((a, i) => { a.href = places[i][1](); });
   };
   name.addEventListener("input", () => { store.set("name", r().who); draw(); });
   const whatsapp = el("a", { className: "whatsapp", target: "_blank", rel: "noopener", onclick: () => note("share") }, "Challenge on WhatsApp");
   const say = el("p", { className: "note", "aria-live": "polite" });
+  // X cuts posts at 280 letters, so it gets a shorter first line. Facebook takes only the link and shows our preview picture.
+  const places: [string, () => string][] = [
+    ["X", () => `https://x.com/intent/post?text=${encodeURIComponent(shareText(shortOpener(n), qs, mineAnswers, link()))}`],
+    ["Telegram", () => `https://t.me/share/url?url=${encodeURIComponent(link())}&text=${encodeURIComponent(shareText(skin.opener(n), qs, mineAnswers, ""))}`],
+    ["Reddit", () => `https://www.reddit.com/submit?type=LINK&title=${encodeURIComponent(shareTitle(qs, mineAnswers))}&url=${encodeURIComponent(link())}`],
+    ["Facebook", () => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link())}`],
+  ];
+  const links = places.map(([to]) => el("a", { className: "to", target: "_blank", rel: "noopener", title: `Share on ${to}`, "aria-label": `Share on ${to}`, onclick: () => note("share") }));
+  links.forEach((a, i) => { a.innerHTML = PLACE_ICONS[places[i][0]]; });
+  const more = !!navigator.share && el("button", { type: "button", className: "to", title: "More apps", "aria-label": "Share in another app", onclick: () => { note("share"); void navigator.share({ text: message() }).catch(() => {}); } });
+  if (more) more.innerHTML = PLACE_ICONS.More;
   const copy = async () => { note("share"); try { await navigator.clipboard.writeText(message()); say.textContent = "Copied. Paste it anywhere."; } catch { prompt("Copy this:", link()); } };
   const picture = async () => {
     say.textContent = "Making your picture…"; note("share");
@@ -326,6 +347,7 @@ const count = async (st: string, body: HTMLElement) => {
   body.replaceChildren(
     rally, flash,
     el("section", { className: "share" }, name, whatsapp,
+      el("div", { className: "share-on" }, el("span", {}, "Share on"), ...links, more),
       el("div", { className: "pair" }, el("button", { type: "button", onclick: copy }, "Copy challenge"), el("button", { type: "button", onclick: picture }, "Get picture")), say),
     board,
     upNext === null ? el("p", { className: "note" }, "You've played every headline. New ones are coming, so check back tomorrow.")
