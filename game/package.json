@@ -1,0 +1,20 @@
+{
+  "name": "guess-the-state",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "check": "tsc --noEmit && tsc --noEmit -p functions",
+    "build": "npm run check && vite build",
+    "db:local": "wrangler d1 execute guess-the-state --local --file schema.sql",
+    "start": "npm run build && npm run db:local && wrangler pages dev --port 8788",
+    "test": "node --test \"test/*.test.ts\""
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261225.1",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "wrangler": "^4.177.0"
+  }
+}
