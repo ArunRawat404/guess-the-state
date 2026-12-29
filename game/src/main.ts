@@ -1,6 +1,8 @@
-// Picks the look. Comic and family chat are two themes of one game.
+// Picks the look. Comic and family chat are two themes of one game, and the button at the top swaps them.
 // A shared link opens in the sender's theme: /s/ is comic, /f/ is family. New visitors get one at random.
 import { startGame, store, type Skin, type Theme } from "./game.ts";
+import { faceSvg } from "./skins/family-faces.ts";
+import { uncleSvg } from "./skins/comic-card.ts";
 
 const load = async (t: Theme): Promise<Skin> => (t === "comic" ? await import("./skins/comic.ts") : await import("./skins/family.ts")).default;
 
@@ -10,6 +12,8 @@ const theme: Theme = linked ?? (saved === "comic" || saved === "family" ? saved 
 
 document.documentElement.dataset.skin = theme;
 startGame({
-  skin: await load(theme), theme,
+  skin: await load(theme), theme, load,
+  icon: { comic: `<svg viewBox="22 0 180 180">${uncleSvg("idle")}</svg>`, family: faceSvg("Mummy") },
+  label: { comic: "Comic", family: "Chat" },
 });
 document.body.hidden = false;

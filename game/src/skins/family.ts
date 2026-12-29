@@ -41,7 +41,7 @@ const ask = async (a: Ask, app: HTMLElement) => {
   let chat = app.querySelector<HTMLElement>(".chat"), hello = false;
   if (!chat || a.index === 0) {
     chat = el("div", { className: "chat", "aria-live": "polite" });
-    if (a.index === 0 && !greeted) {
+    if (a.index === 0 && a.picked === null && !greeted) {
       greeted = hello = true;
       chat.append(chip("Fufaji added you"), bubble("Papa", [name("Papa"), greeting()], "pic"));
     }
@@ -55,15 +55,15 @@ const ask = async (a: Ask, app: HTMLElement) => {
   const bar = tray(el("div", { className: "prompt-row" }, el("p", { className: "prompt" }, "Which state?"), a.help(buttons, "Ask Fufaji", helped)), el("div", { className: "options" }, ...buttons));
 
   let done = false;
-  const reply = async (n: number) => {
+  const reply = async (n: number, wait = pause) => {
     if (done) return;
     done = true;
     const ok = a.answer(n), s = STATES[a.q.s], [who, words] = (ok ? YES : NO)[turn];
     const mine = bubble(null, [el("p", {}, STATES[a.q.o[n]]), el("span", { className: "react" }, ok ? "❤️ 5" : "😂 4")], ok ? "yes" : "no");
     const typing = bubble(who, [el("p", { className: "typing", "aria-label": "typing" }, el("i", {}), el("i", {}), el("i", {}))]);
     buttons.forEach((b, k) => { b.disabled = true; if (k === n) b.classList.add("mine"); });
-    chat!.append(mine); await pause(180);
-    chat!.append(typing); down(); await pause(620);
+    chat!.append(mine); await wait(180);
+    chat!.append(typing); down(); await wait(620);
     typing.replaceWith(bubble(who, [name(who), el("p", {}, words(s)), a.fact()]));
     const next = el("button", { type: "button", className: "primary", onclick: a.next }, a.last ? "Show the family my score" : "Next forward");
     bar.querySelector(".tray-box")!.replaceChildren(next, a.source()); down(); next.focus({ preventScroll: true });
@@ -74,6 +74,7 @@ const ask = async (a: Ask, app: HTMLElement) => {
     bubble(sender, [name(sender), el("small", { className: "fwd" }, "Forwarded many times"), a.headline], "news-msg" + later, true),
     bubble(sender, [el("p", {}, joke ?? HOOKS[SENDERS.indexOf(sender)])], later));
   app.append(bar);
+  if (a.picked !== null) return void reply(a.picked, async () => {});
   if (hello) { scrollTo(0, 0); await pause(800); if (!done) down(); } else if (a.index) down(); else scrollTo(0, 0);
 };
 

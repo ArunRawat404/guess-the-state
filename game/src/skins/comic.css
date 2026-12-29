@@ -69,3 +69,5 @@
 [data-skin="comic"] .table .me { background: #ffe500; }
 @media (prefers-reduced-motion: reduce) { .talk .uncle, .burst, .big-burst { animation: none; } }
 [data-skin="comic"] #pips { gap: 4px; }
+[data-skin="comic"] #theme { background: #fff; border: 3px solid #111; color: #111; font-weight: 800; }
+@media (max-width: 350px) { [data-skin="comic"] #theme .word { display: none; } [data-skin="comic"] #theme { padding: 0; } }

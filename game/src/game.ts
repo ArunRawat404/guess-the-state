@@ -11,6 +11,8 @@ const ROUNDS = data as Question[][];
 
 export interface Ask {
   index: number; round: number; q: Question; last: boolean;
+  /** Set when this headline was already answered, because the player just changed the theme. Draw it finished. */
+  picked: number | null;
   headline: HTMLElement;
   /** Records the answer, shows the hidden place in the headline, and says whether it was right. */
   answer: (n: number) => boolean;
@@ -43,6 +45,8 @@ export interface Skin {
 export type Theme = "comic" | "family";
 export interface Setup {
   skin: Skin; theme: Theme;
+  load: (t: Theme) => Promise<Skin>;
+  icon: Record<Theme, string>; label: Record<Theme, string>;
 }
 
 let skin: Skin, theme: Theme = "comic";
@@ -99,6 +103,7 @@ let challenge = readChallenge(location.search, ROUNDS.length);
 let replayed = false; // showing a round this person finished earlier, so nothing is counted again
 let round = 0, answers: number[] = [], helped: number | null = null, sent: Promise<Saved | null> | null = null;
 let info: Promise<StartInfo | null>, table: StateRow[] = [], guess: string | null = null;
+let redraw = () => {}; // draws the current screen again, after the theme changes
 
 const seen = (): number[] => store.get<number[]>("seen", []);
 const nextRound = (): number | null => {
@@ -143,6 +148,7 @@ const versusLine = (n: number): string | null => {
 };
 
 const invite = (own: boolean) => {
+  redraw = () => invite(own);
   const c = challenge!, who = c.name || "Your friend", before = played(c.round);
   pips.replaceChildren();
   const big = (text: string, onclick: () => void) => el("button", { type: "button", className: "primary", onclick }, text);
@@ -169,13 +175,14 @@ const invite = (own: boolean) => {
 // ---------- playing ----------
 
 const question = (i: number) => {
+  redraw = () => question(i);
   const q = ROUNDS[round][i], last = i === ROUND_SIZE - 1;
   drawPips();
   const hidden = headlineParts(q.t).filter((p) => p.hidden);
   const headline = el("h1", { className: "headline" }, ...headlineParts(q.t).map((p) =>
     p.hidden ? el("span", { className: "bar" }, el("span", { className: "sr" }, "blacked out")) : p.text));
   skin.ask({
-    index: i, round, q, last, headline,
+    index: i, round, q, last, headline, picked: answers[i] ?? null,
     answer: (n) => {
       if (answers.length === i) {
         started();
@@ -230,6 +237,7 @@ export const classic = (c: Classic) => (a: Ask, app: HTMLElement) => {
   };
   app.replaceChildren(c.frame(a.headline, a), row, el("div", { className: "options" }, ...buttons), after);
   scrollTo(0, 0);
+  if (a.picked !== null) pick(a.picked);
 };
 
 const reportButton = (r: number, q: number) => {
@@ -242,6 +250,7 @@ const reportButton = (r: number, q: number) => {
 const finish = () => { started(); badge("finish"); result(); };
 
 const result = () => {
+  redraw = result;
   drawPips();
   const n = score(), mine = store.get<string | null>("state", null), body = el("div", {});
   show(...skin.head(n, versusLine(n)), body);
@@ -330,6 +339,7 @@ const drawBoard = (board: HTMLElement, rally: HTMLElement, st: string, status: s
 };
 
 const allDone = () => {
+  redraw = allDone;
   answers = []; drawPips();
   show(el("section", { className: "score" }, el("p", { className: "big" }, "Done!"), el("p", {}, "You've played every headline. New ones are coming, so check back tomorrow.")),
     el("button", { type: "button", className: "primary", onclick: () => { store.set("seen", []); begin(nextRound()!); } }, "Start again"));
@@ -338,14 +348,27 @@ const allDone = () => {
 // ---------- go ----------
 
 const logo = document.querySelector<HTMLElement>(".logo")!, plainLogo = logo.textContent!;
-const drawHeader = () => {
+const drawHeader = (s: Setup) => {
   logo.replaceChildren(...(skin.brand?.() ?? [plainLogo]));
+  const b = document.getElementById("theme") as HTMLButtonElement;
+  const other: Theme = theme === "comic" ? "family" : "comic";
+  b.innerHTML = `<span class="pic">${s.icon[other]}</span><span class="word">${s.label[other]}</span>`;
+  b.setAttribute("aria-label", b.title = `Switch to the ${s.label[other].toLowerCase()} theme`);
+  b.onclick = async () => {
+    b.disabled = true;
+    try {
+      skin = await s.load(other);
+      theme = other; store.set("theme", other);
+      document.documentElement.dataset.skin = other;
+      app.replaceChildren(); drawHeader(s); redraw();
+    } finally { b.disabled = false; }
+  };
 };
 
 export const startGame = (s: Setup) => {
   skin = s.skin; theme = s.theme;
   store.set("theme", theme);
-  drawHeader();
+  drawHeader(s);
   pid = store.get("pid", "") || uuid();
   store.set("pid", pid);
 
