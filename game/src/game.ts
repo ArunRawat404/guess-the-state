@@ -136,7 +136,7 @@ const question = () => {
 export interface Classic {
   frame: (headline: HTMLElement, a: Ask) => Node;
   prompt: string;
-  right: (state: string) => string; wrong: (state: string) => string;
+  right: (state: string, a: Ask) => string; wrong: (state: string, a: Ask) => string;
   next: string; last: string;
   after?: (ok: boolean, a: Ask, app: HTMLElement) => void;
 }
@@ -147,7 +147,7 @@ export const classic = (c: Classic) => (a: Ask, app: HTMLElement) => {
     const ok = a.answer(n);
     buttons.forEach((b, k) => { b.disabled = true; if (a.q.o[k] === a.q.s) b.classList.add("right"); else if (k === n) b.classList.add("wrong"); });
     const next = el("button", { type: "button", className: "primary", onclick: a.next }, a.last ? c.last : c.next);
-    after.replaceChildren(el("p", { className: "verdict " + (ok ? "good" : "bad") }, (ok ? c.right : c.wrong)(STATES[a.q.s])), a.fact(), next, a.source());
+    after.replaceChildren(el("p", { className: "verdict " + (ok ? "good" : "bad") }, (ok ? c.right : c.wrong)(STATES[a.q.s], a)), a.fact(), next, a.source());
     next.focus({ preventScroll: true });
     c.after?.(ok, a, app);
   };

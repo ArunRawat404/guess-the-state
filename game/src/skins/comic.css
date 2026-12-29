@@ -3,7 +3,7 @@
   --studio: #ffe500; --studio-2: #fff; --red: #ff2d2d; --yellow: #ff3d8b; --paper: #111; --ink: #111; --green: #12b76a; --soft: #3a3a2a; color-scheme: light;
 }
 [data-skin="comic"] body { font: 700 18px/1.3 "Baloo 2", system-ui, sans-serif; background: radial-gradient(circle, #ffc400 28%, transparent 30%) 0 0 / 16px 16px, #ffe500; }
-[data-skin="comic"] .logo { font: 400 25px/1 Modak, sans-serif; text-transform: none; color: #fff; -webkit-text-stroke: 5px #111; paint-order: stroke fill; letter-spacing: .02em; }
+[data-skin="comic"] .logo { font: 400 26px/1 "Lilita One", sans-serif; text-transform: none; color: #fff; -webkit-text-stroke: 5px #111; paint-order: stroke fill; letter-spacing: .02em; }
 [data-skin="comic"] #pips li { width: 19px; height: 19px; border: 3px solid #111; background: #fff; border-radius: 50%; }
 [data-skin="comic"] #pips .now { background: #22c7f0; }
 [data-skin="comic"] #pips .yes { background: #12b76a; }
@@ -14,22 +14,26 @@
 .caption { width: max-content; max-width: 94%; margin: -12px 0 0 -8px; padding: 3px 12px; background: #22c7f0; border: 4px solid #111; transform: rotate(-1.5deg); font-size: 17px; line-height: 1.25; }
 [data-skin="comic"] .headline { padding: 10px 14px 14px; font: 800 clamp(23px, 6.8vw, 30px)/1.14 "Baloo 2", sans-serif; }
 [data-skin="comic"] mark { background: #ffe500; }
-.talk { position: relative; display: flex; align-items: flex-end; gap: 16px; padding: 10px 0 0 4px; border-bottom: 4px solid #111; }
-.uncle { flex: none; width: 118px; }
+/* Uncle ji on the left. On the right: what he says, with SAHI or GALAT landing underneath it. */
+.talk { display: grid; grid-template-columns: minmax(118px, 44%) 1fr; gap: 12px; align-items: end; min-height: 168px; padding: 12px 0 0; border-bottom: 4px solid #111; }
 .uncle svg { display: block; width: 100%; }
-.talk .uncle { animation: nod 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
+.talk .uncle { max-width: 172px; animation: nod 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
+.talk .uncle:is(.happy, .cool) { animation: hop .45s ease-out 2; }
+.talk .uncle:is(.shock, .cry) { animation: shake .32s linear 2; }
 @keyframes nod { 50% { transform: rotate(-2.5deg); } }
-.speech { position: relative; margin-bottom: 40px; padding: 8px 14px; background: #fff; border: 4px solid #111; border-radius: 20px; font-size: 21px; line-height: 1.15; }
+@keyframes hop { 40% { transform: translateY(-9px) scale(1.03); } }
+@keyframes shake { 25% { transform: translateX(-6px) rotate(-2deg); } 75% { transform: translateX(6px) rotate(2deg); } }
+.side { align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; }
+.speech { position: relative; padding: 8px 14px; background: #fff; border: 4px solid #111; border-radius: 20px; font-size: 21px; line-height: 1.15; overflow-wrap: anywhere; }
 .speech::before, .speech::after { content: ""; position: absolute; left: -18px; bottom: 10px; border: 9px solid transparent; border-right-color: #111; border-bottom-color: #111; }
 .speech::after { left: -8px; bottom: 14px; border-width: 6px; border-right-color: #fff; border-bottom-color: #fff; }
-.burst { position: absolute; right: -8px; bottom: -22px; width: 138px; z-index: 1; animation: boom .4s cubic-bezier(.2, 1.7, .4, 1) both; pointer-events: none; }
-.burst text { font-family: Modak, sans-serif; }
-/* The slash in Modak looks like a 1, so scores use the plainer font. */
-.big-burst text { font: 800 74px "Baloo 2", sans-serif; }
-@keyframes boom { from { transform: scale(0) rotate(-40deg); } to { transform: rotate(-7deg); } }
+.burst { width: 136px; margin: 4px auto -12px; z-index: 1; animation: boom .4s cubic-bezier(.2, 1.7, .4, 1) both; pointer-events: none; }
+.burst svg, .big-burst svg { display: block; width: 100%; }
+.burst text, .big-burst text { font-family: "Lilita One", sans-serif; }
+@keyframes boom { from { transform: scale(0) rotate(-40deg); } to { transform: rotate(-5deg); } }
 
-[data-skin="comic"] .prompt { margin-top: 12px; color: #111; font-size: 18px; }
-[data-skin="comic"] .options { gap: 10px; }
+[data-skin="comic"] .prompt { display: none; }
+[data-skin="comic"] .options { gap: 10px; margin-top: 16px; }
 [data-skin="comic"] .option { min-height: 58px; border: 4px solid #111; color: #111; font-weight: 800; font-size: 19px; background: #22c7f0; }
 [data-skin="comic"] .option:nth-child(2) { background: #ff8cc0; } [data-skin="comic"] .option:nth-child(3) { background: #a6e22e; } [data-skin="comic"] .option:nth-child(4) { background: #ffa033; }
 @media (hover: hover) { [data-skin="comic"] .option:not(:disabled):hover { transform: rotate(-1.5deg) scale(1.02); } }
@@ -44,7 +48,7 @@
 
 .big-burst { display: block; width: 250px; margin: 0 auto; animation: boom .5s cubic-bezier(.2, 1.7, .4, 1) both; }
 .cover { overflow: hidden; border: 5px solid #111; text-align: center; background: repeating-conic-gradient(from 5deg at 50% 62%, #ff2d6f 0 10deg, #ff6f9f 10deg 20deg); }
-.cover .l1, .cover .l2 { font: 400 clamp(29px, 9.4vw, 44px)/1.05 Modak, sans-serif; color: #fff; -webkit-text-stroke: 6px #111; paint-order: stroke fill; padding: 12px 10px 0; overflow-wrap: anywhere; }
+.cover .l1, .cover .l2 { font: 400 clamp(29px, 9vw, 44px)/1.08 "Lilita One", sans-serif; color: #fff; -webkit-text-stroke: 6px #111; paint-order: stroke fill; padding: 12px 10px 0; overflow-wrap: anywhere; }
 .cover .uncle { display: block; width: 170px; margin: 4px auto -4px; }
 .cover .l2 { position: relative; padding: 9px 10px 8px; background: #22c7f0; border-top: 5px solid #111; font-size: clamp(23px, 7.3vw, 34px); }
 [data-skin="comic"] .panel { border: 4px solid #111; }
