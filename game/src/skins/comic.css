@@ -23,7 +23,9 @@
 .speech::before, .speech::after { content: ""; position: absolute; left: -18px; bottom: 10px; border: 9px solid transparent; border-right-color: #111; border-bottom-color: #111; }
 .speech::after { left: -8px; bottom: 14px; border-width: 6px; border-right-color: #fff; border-bottom-color: #fff; }
 .burst { position: absolute; right: -8px; bottom: -22px; width: 138px; z-index: 1; animation: boom .4s cubic-bezier(.2, 1.7, .4, 1) both; pointer-events: none; }
-.burst text, .big-burst text { font-family: Modak, sans-serif; }
+.burst text { font-family: Modak, sans-serif; }
+/* The slash in Modak looks like a 1, so scores use the plainer font. */
+.big-burst text { font: 800 74px "Baloo 2", sans-serif; }
 @keyframes boom { from { transform: scale(0) rotate(-40deg); } to { transform: rotate(-7deg); } }
 
 [data-skin="comic"] .prompt { margin-top: 12px; color: #111; font-size: 18px; }

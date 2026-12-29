@@ -53,17 +53,17 @@ export default {
     },
   }),
   head: (n, versus) => [el("section", { className: "score" }, burst(`${n}/5`, n >= 4 ? "#12b76a" : n <= 1 ? "#ff2d2d" : "#22a7f0", "big-burst"), el("p", {}, versus ?? QUIPS[n]))],
-  lines: (n, state, who) => [`${(who || "Unknown hero").toUpperCase()}: ${n}/5`, ENDINGS(state.toUpperCase())[n]],
+  lines: (n, state, who) => [`${(who || "Unknown hero").toUpperCase()} GETS ${n} OUT OF 5`, ENDINGS(state.toUpperCase())[n]],
   flash: (one, two, n) => el("article", { className: "cover" }, el("p", { className: "l1" }, one), uncle(mood(n)), el("p", { className: "l2" }, two)),
   shout: "💥 PLOT TWIST!",
   card: {
     family: "Modak", font,
     svg: ([one, two], n, _, site, css) => {
-      const a = fit(one, 660, 132, 0.54), b = fit(two, 1060, 92, 0.54), out = 'stroke="#111" paint-order="stroke" stroke-linejoin="round"';
+      const [who, marks] = [one.slice(0, one.indexOf(" GETS ") + 5), one.slice(one.indexOf(" GETS ") + 6)], a = fit(who, 540, 92, 0.6), b = fit(two, 1060, 92, 0.54), out = 'stroke="#111" paint-order="stroke" stroke-linejoin="round"';
       const rays = Array.from({ length: 12 }, (_, i) => { const p = (k: number) => { const t = (k / 24) * Math.PI * 2; return `${270 + Math.cos(t) * 1400},${330 + Math.sin(t) * 1400}`; }; return `<path d="M270 330L${p(i * 2)} ${p(i * 2 + 1)}z" fill="#ffc400"/>`; }).join("");
       return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Modak"><style>${css}</style>
 <rect width="1200" height="630" fill="#ffe500"/>${rays}<g transform="translate(40 52) scale(2.05)">${uncleSvg(mood(n))}</g>
-<g transform="translate(790 206) rotate(-4)"><polygon points="${starPoints(0, 0, 400, 186, 18, 0.82)}" fill="#ff2d6f" stroke="#111" stroke-width="10" stroke-linejoin="round"/><text x="0" y="${a * 0.34}" font-size="${Math.min(a, fit(one, 560, 132, 0.54))}" fill="#fff" ${out} stroke-width="16" text-anchor="middle">${esc(one)}</text></g>
+<g transform="translate(790 206) rotate(-4)"><polygon points="${starPoints(0, 0, 400, 186, 18, 0.82)}" fill="#ff2d6f" stroke="#111" stroke-width="10" stroke-linejoin="round"/><text x="0" y="${-46 + a * 0.34}" font-size="${a}" fill="#fff" ${out} stroke-width="13" text-anchor="middle">${esc(who)}</text><text x="0" y="82" font-size="96" fill="#ffe500" ${out} stroke-width="14" text-anchor="middle">${esc(marks)}</text></g>
 <rect x="30" y="442" width="1140" height="158" fill="#22c7f0" stroke="#111" stroke-width="10"/><text x="600" y="${508 + b * 0.34}" font-size="${b}" fill="#fff" ${out} stroke-width="13" text-anchor="middle">${esc(two)}</text>
 <text x="600" y="584" font-size="${fit(site, 900, 30, 0.6)}" fill="#111" text-anchor="middle" letter-spacing="2">${esc(site)}</text></svg>`;
     },
