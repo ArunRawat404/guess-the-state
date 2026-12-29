@@ -210,7 +210,8 @@ const count = async (st: string, body: HTMLElement) => {
     [flash1.textContent, flash2.textContent] = skin.lines(n, STATES[st], who());
     history.replaceState(null, "", link());
     store.set("mine", location.search); // the address bar now holds the challenge, so the browser's own share button works too
-    whatsapp.href = "https://wa.me/?text=" + encodeURIComponent(message());
+    // WhatsApp's short wa.me link breaks emoji, this longer address doesn't.
+    whatsapp.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(message());
   };
   name.addEventListener("input", () => { store.set("name", who()); draw(); });
   const message = () => `${skin.shout} ${skin.lines(n, STATES[st], who()).join(". ")}\n${squares}\n\nReal Indian headlines, guess the state. Same five for you:\n${link()}`;
