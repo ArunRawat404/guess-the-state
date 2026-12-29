@@ -1,0 +1,9 @@
+# Private
+/.env
+/.env.*
+!/.env.example
+
+# Made by scripts
+__pycache__/
+node_modules/
+questions/raw.json
