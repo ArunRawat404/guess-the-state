@@ -93,6 +93,7 @@
 .shot .bubble { font-size: 21px; line-height: 1.3; }
 .shot .msg.me { margin: 0 0 8px; }
 .shot small { font-size: 16px; font-weight: 400; }
+[data-skin="family"] .beat { margin-top: -4px; font-weight: 700; }
 [data-skin="family"] .rally { padding: 6px 14px; border-radius: 16px; background: #fff7ef; }
 [data-skin="family"] #theme { border-color: #ffffff80; color: #fff; }
 @media (max-width: 420px) { [data-skin="family"] #theme { padding: 0 1px; border-color: transparent; } [data-skin="family"] #theme .word { display: none; } }

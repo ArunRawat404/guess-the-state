@@ -46,6 +46,12 @@ test("the shared message never gives an answer or a low score away", () => {
     }
   }
 });
+test("standing needs twenty players and stays kind to low scores", () => {
+  const stats = { plays: 100, s0: 10, s1: 20, s2: 30, s3: 25, s4: 10, s5: 5 };
+  assert.equal(L.standing(3, stats), "You did better than 60% of players.");
+  assert.match(L.standing(0, stats)!, /average is 2\.2/);
+  assert.equal(L.standing(3, { ...stats, plays: 19 }), null); assert.equal(L.standing(3, null), null);
+});
 test("the day changes at midnight in India", () => {
   assert.equal(L.indiaDay(Date.parse("2026-12-31T18:29:59Z")), "2026-12-31");
   assert.equal(L.indiaDay(Date.parse("2026-12-31T18:30:00Z")), "2027-01-01");

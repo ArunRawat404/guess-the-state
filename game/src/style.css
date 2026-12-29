@@ -110,6 +110,8 @@ input::placeholder { color: var(--soft); opacity: 1; }
 
 .board { margin-top: 18px; }
 .rally { margin: 0 0 12px; text-align: center; }
+.beat { margin: -6px 0 12px; text-align: center; }
+.beat:empty { display: none; }
 .table { margin-top: 12px; }
 .table li { display: grid; grid-template-columns: 26px 1fr auto 40px; align-items: baseline; gap: 8px; padding: 8px; border-top: 1px solid #36407c; }
 .table small { color: var(--soft); font-size: 16px; }

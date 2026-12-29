@@ -2,7 +2,7 @@
 import data from "./questions.json";
 import { cardPng } from "./card.ts";
 import {
-  average, challengeQuery, cleanName, headlineParts, MIN_PLAYS, rallyLine, rankStates, readChallenge, ROUND_SIZE, shareText, todaysRound, uncleRemoves,
+  average, challengeQuery, cleanName, headlineParts, MIN_PLAYS, rallyLine, rankStates, readChallenge, ROUND_SIZE, shareText, standing, todaysRound, uncleRemoves,
   type Question, type StateRow,
 } from "./logic.ts";
 import { STATES } from "./states.ts";
@@ -45,11 +45,12 @@ export interface Skin {
 export type Theme = "comic" | "family";
 export interface Setup {
   skin: Skin; theme: Theme;
+  fromLink: boolean;
   load: (t: Theme) => Promise<Skin>;
   icon: Record<Theme, string>; label: Record<Theme, string>;
 }
 
-let skin: Skin, theme: Theme = "comic";
+let skin: Skin, theme: Theme = "comic", fromLink = false;
 const app = document.getElementById("app")!, pips = document.getElementById("pips")!;
 
 // ---------- small helpers ----------
@@ -88,8 +89,14 @@ const badgeKey = import.meta.env.VITE_BADGE_KEY as string | undefined;
 const badgeReady = new Promise<void>((done) => { if (badgeKey) document.head.append(el("script", { src: "https://api.mindcase.co/badge.js", "data-key": badgeKey, defer: true, onload: () => done() })); });
 const badge = (what: "start" | "finish") => void badgeReady.then(() => (window as unknown as { mindcase?: Record<string, (() => void) | undefined> }).mindcase?.[what]?.());
 
-let begun = false;
-const started = () => { if (!begun) { begun = true; badge("start"); } };
+/** Counts how many people start, finish and share in each theme, so we can tell which one works. No personal data. */
+const noted = new Set<string>();
+const note = (what: "start" | "finish" | "share" | "switch") => {
+  if (noted.has(what)) return;
+  noted.add(what);
+  void call("/api/count", { e: what, t: theme, link: fromLink });
+};
+const started = () => { if (!noted.has("begun")) { noted.add("begun"); badge("start"); note("start"); } };
 
 // ---------- game state ----------
 
@@ -247,13 +254,14 @@ const reportButton = (r: number, q: number) => {
 
 // ---------- result ----------
 
-const finish = () => { started(); badge("finish"); result(); };
+const finish = () => { started(); badge("finish"); note("finish"); result(); };
 
 const result = () => {
   redraw = result;
   drawPips();
-  const n = score(), mine = store.get<string | null>("state", null), body = el("div", {});
-  show(...skin.head(n, versusLine(n)), body);
+  const n = score(), mine = store.get<string | null>("state", null), beat = el("p", { className: "beat" }), body = el("div", {});
+  show(...skin.head(n, versusLine(n)), beat, body);
+  void info.then((d) => { beat.textContent = standing(n, d?.stats ?? null) ?? ""; });
   if (mine && mine in STATES) void count(mine, body); else void pickState(body);
 };
 
@@ -292,11 +300,11 @@ const count = async (st: string, body: HTMLElement) => {
     whatsapp.href = "https://api.whatsapp.com/send?text=" + encodeURIComponent(message());
   };
   name.addEventListener("input", () => { store.set("name", r().who); draw(); });
-  const whatsapp = el("a", { className: "whatsapp", target: "_blank", rel: "noopener" }, "Challenge on WhatsApp");
+  const whatsapp = el("a", { className: "whatsapp", target: "_blank", rel: "noopener", onclick: () => note("share") }, "Challenge on WhatsApp");
   const say = el("p", { className: "note", "aria-live": "polite" });
-  const copy = async () => { try { await navigator.clipboard.writeText(message()); say.textContent = "Copied. Paste it anywhere."; } catch { prompt("Copy this:", link()); } };
+  const copy = async () => { note("share"); try { await navigator.clipboard.writeText(message()); say.textContent = "Copied. Paste it anywhere."; } catch { prompt("Copy this:", link()); } };
   const picture = async () => {
-    say.textContent = "Making your picture…";
+    say.textContent = "Making your picture…"; note("share");
     try {
       const file = new File([await cardPng((css) => skin.card.svg(r(), location.host.toUpperCase(), css), skin.card.family, skin.card.font)], "guess-the-state.png", { type: "image/png" });
       if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], text: message() });
@@ -358,6 +366,7 @@ const drawHeader = (s: Setup) => {
     b.disabled = true;
     try {
       skin = await s.load(other);
+      note("switch");
       theme = other; store.set("theme", other);
       document.documentElement.dataset.skin = other;
       app.replaceChildren(); drawHeader(s); redraw();
@@ -366,7 +375,7 @@ const drawHeader = (s: Setup) => {
 };
 
 export const startGame = (s: Setup) => {
-  skin = s.skin; theme = s.theme;
+  skin = s.skin; theme = s.theme; fromLink = s.fromLink;
   store.set("theme", theme);
   drawHeader(s);
   pid = store.get("pid", "") || uuid();

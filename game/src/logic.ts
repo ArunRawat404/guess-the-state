@@ -62,6 +62,14 @@ export const shareText = (opener: string, qs: Question[], answers: number[], lin
   return `${opener}\n\n"${headline}"\n\nWhich state? ${missed < 0 ? "I got it right. Can you?" : "I got it wrong. Your turn:"}\n${link}`;
 };
 
+/** "You did better than 64% of players", from how many people got each score. Null until enough people have played. */
+export const standing = (score: number, stats: Record<string, number> | null): string | null => {
+  if (!stats || stats.plays < 20) return null;
+  const counts = [0, 1, 2, 3, 4, 5].map((k) => stats["s" + k] ?? 0), total = counts.reduce((a, b) => a + b, 0) || 1;
+  const beat = Math.round((counts.slice(0, score).reduce((a, b) => a + b, 0) / total) * 100);
+  return beat >= 25 ? `You did better than ${beat}% of players.` : `Tough round. The average is ${(counts.reduce((a, c, k) => a + c * k, 0) / total).toFixed(1)} out of 5.`;
+};
+
 export const average = (r: StateRow): number => (r.plays ? r.points / r.plays : 0);
 
 /** Ranked states first by average score, then the ones still short of players, closest first. */
