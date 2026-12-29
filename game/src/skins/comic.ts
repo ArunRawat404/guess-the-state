@@ -36,6 +36,7 @@ export default {
       el("article", { className: "box" }, el("p", { className: "caption" }, "100% real news" + (a.q.d ? ` · ${month(a.q.d)}` : "")), h),
       el("div", { className: "talk" }, uncle("idle"), el("div", { className: "side" }, say(talk(a))))),
     prompt: "Which state is this?",
+    helped: (app) => swapUncle(app, "cool", "One of these two. Trust me."),
     right: (s, a) => RIGHT[turn(a)](s), wrong: (s, a) => WRONG[turn(a)](s), next: "Next page", last: "The end",
     after: (ok, a, app) => {
       const verdict = app.querySelector(".verdict")!, odd = turn(a) % 2;

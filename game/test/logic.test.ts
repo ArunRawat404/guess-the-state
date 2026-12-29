@@ -28,6 +28,13 @@ test("rounds open with something guessable and jokes don't give the state away",
   }
   assert.ok(rounds[0].every((q) => q.j), "round 1 has a joke for every headline");
 });
+test("uncle removes two wrong answers and never the right one", () => {
+  for (const q of rounds.flat()) for (const seed of [0, 1, 2]) {
+    const gone = L.uncleRemoves(q, seed);
+    assert.equal(new Set(gone).size, 2); assert.ok(gone.every((k) => q.o[k] !== q.s));
+    assert.deepEqual(gone, L.uncleRemoves(q, seed));
+  }
+});
 test("the shared message never gives an answer or a low score away", () => {
   for (const r of rounds) {
     const right = r.map((q) => q.o.indexOf(q.s)), wrong = right.map((k) => (k + 1) % 4);

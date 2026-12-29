@@ -2,7 +2,7 @@
 import data from "./questions.json";
 import { cardPng } from "./card.ts";
 import {
-  average, challengeQuery, cleanName, headlineParts, MIN_PLAYS, rallyLine, rankStates, readChallenge, ROUND_SIZE, shareText, todaysRound,
+  average, challengeQuery, cleanName, headlineParts, MIN_PLAYS, rallyLine, rankStates, readChallenge, ROUND_SIZE, shareText, todaysRound, uncleRemoves,
   type Question, type StateRow,
 } from "./logic.ts";
 import { STATES } from "./states.ts";
@@ -19,6 +19,8 @@ export interface Ask {
   source: () => HTMLElement;
   /** "62% of players got this wrong", once enough people have played. */
   fact: () => HTMLElement;
+  /** A button that takes away two wrong answers, once per round. Null when it has been used on another headline. */
+  help: (buttons: HTMLButtonElement[], label: string, then: () => void) => HTMLButtonElement | null;
 }
 export interface Result { score: number; code: string; state: string; who: string }
 /** The screen a challenge link opens. */
@@ -90,12 +92,12 @@ const started = () => { if (!begun) { begun = true; badge("start"); } };
 interface Play { pid: string; r: number; a: number[]; st: string }
 interface StartInfo { region: string | null; table: StateRow[]; stats: (Record<string, number> & { plays: number }) | null }
 interface Saved { counted: boolean; score: number; table: StateRow[] }
-/** Where the player is, kept until their score is counted. */
-interface Spot { r: number; a: number[] }
+/** Where the player is, kept until their score is counted. "h" is the headline they used uncle's help on. */
+interface Spot { r: number; a: number[]; h: number | null }
 
 let challenge = readChallenge(location.search, ROUNDS.length);
 let replayed = false; // showing a round this person finished earlier, so nothing is counted again
-let round = 0, answers: number[] = [], sent: Promise<Saved | null> | null = null;
+let round = 0, answers: number[] = [], helped: number | null = null, sent: Promise<Saved | null> | null = null;
 let info: Promise<StartInfo | null>, table: StateRow[] = [], guess: string | null = null;
 
 const seen = (): number[] => store.get<number[]>("seen", []);
@@ -105,7 +107,7 @@ const nextRound = (): number | null => {
   return null;
 };
 const played = (r: number) => store.get<number[] | null>("round" + r, null);
-const keepSpot = () => store.set("spot", { r: round, a: answers } satisfies Spot);
+const keepSpot = () => store.set("spot", { r: round, a: answers, h: helped } satisfies Spot);
 const correct = (i: number) => ROUNDS[round][i].o[answers[i]] === ROUNDS[round][i].s;
 const score = () => answers.filter((_, i) => correct(i)).length;
 
@@ -113,8 +115,8 @@ const drawPips = () => pips.replaceChildren(...Array.from({ length: ROUND_SIZE }
   el("li", { className: i >= answers.length ? (i === answers.length ? "now" : "") : correct(i) ? "yes" : "no" })));
 const show = (...kids: Child[]) => { app.replaceChildren(...kids.filter((k): k is Node | string => !!k)); scrollTo(0, 0); };
 
-const load = (r: number, a: number[] = []) => {
-  round = r; answers = a; replayed = false; sent = null;
+const load = (r: number, a: number[] = [], h: number | null = null) => {
+  round = r; answers = a; helped = h; replayed = false; sent = null;
   info = call<StartInfo>("/api/start?r=" + r).then((d) => { if (d) { table = d.table; guess = d.region; } return d; });
   app.replaceChildren();
 };
@@ -124,7 +126,7 @@ const playOn = () => {
   const left = store.get<Spot | null>("spot", null);
   if (challenge && left?.r !== challenge.round) challenge = null;
   if (left && ROUNDS[left.r]) {
-    load(left.r, left.a);
+    load(left.r, left.a, left.h ?? null);
     if (answers.length < ROUND_SIZE) question(answers.length); else finish();
     return;
   }
@@ -193,6 +195,14 @@ const question = (i: number) => {
       void info.then((d) => { if (d?.stats && d.stats.plays >= 20) p.textContent = `${Math.round((1 - d.stats["q" + i] / d.stats.plays) * 100)}% of players got this wrong.`; });
       return p;
     },
+    help: (buttons, label, then) => {
+      if (helped !== null && helped !== i) return null;
+      const b = el("button", { type: "button", className: "help" }, label);
+      const cut = () => { b.disabled = true; for (const k of uncleRemoves(q, round + i)) { buttons[k].disabled = true; buttons[k].classList.add("gone"); } then(); };
+      b.onclick = () => { helped = i; keepSpot(); cut(); };
+      if (helped === i) queueMicrotask(() => { if (answers.length === i) cut(); else b.disabled = true; });
+      return b;
+    },
   }, app);
 };
 
@@ -203,11 +213,12 @@ export interface Classic {
   right: (state: string, a: Ask) => string; wrong: (state: string, a: Ask) => string;
   next: string; last: string;
   after?: (ok: boolean, a: Ask, app: HTMLElement) => void;
+  helped?: (app: HTMLElement) => void;
 }
 export const classic = (c: Classic) => (a: Ask, app: HTMLElement) => {
   const after = el("div", { className: "after", "aria-live": "polite" });
   const buttons = a.q.o.map((code, n) => el("button", { type: "button", className: "option", onclick: () => pick(n) }, STATES[code]));
-  const row = el("div", { className: "prompt-row" }, el("p", { className: "prompt" }, c.prompt));
+  const row = el("div", { className: "prompt-row" }, el("p", { className: "prompt" }, c.prompt), a.help(buttons, "Ask uncle", () => c.helped?.(app)));
   const pick = (n: number) => {
     const ok = a.answer(n);
     buttons.forEach((b, k) => { b.disabled = true; if (a.q.o[k] === a.q.s) b.classList.add("right"); else if (k === n) b.classList.add("wrong"); });

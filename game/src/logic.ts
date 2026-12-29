@@ -47,6 +47,13 @@ export const titleOf = (score: number): { full: string; name: string; article: s
   return { full, article: full.slice(0, cut), name: full.slice(cut + 1) };
 };
 
+/** The two answers "Ask uncle" removes. Always the same two, so a reload or a new theme doesn't give more away. */
+export const uncleRemoves = (q: Question, seed: number): number[] => {
+  const wrong = [0, 1, 2, 3].filter((k) => q.o[k] !== q.s);
+  wrong.splice(seed % 3, 1);
+  return wrong;
+};
+
 /** The message people send. It leads with a headline, so a friend starts guessing before they tap. Low scores stay out of it. */
 export const shareText = (opener: string, qs: Question[], answers: number[], link: string): string => {
   const right = (i: number) => qs[i].o[answers[i]] === qs[i].s, missed = qs.findIndex((_, i) => !right(i));

@@ -45,7 +45,8 @@ const ask = async (a: Ask, app: HTMLElement) => {
   const turn = (a.round + a.index) % 5, [, joker, joke] = a.q.j?.match(/^(\w+): (.*)$/) ?? [];
   const sender = (joker as Member | undefined) ?? SENDERS[turn];
   const buttons = a.q.o.map((code, n) => el("button", { type: "button", className: "option", onclick: () => void reply(n) }, STATES[code]));
-  const bar = tray(el("div", { className: "prompt-row" }, el("p", { className: "prompt" }, "Which state?")), el("div", { className: "options" }, ...buttons));
+  const helped = () => { chat!.append(bubble("Fufaji", [name("Fufaji"), el("p", {}, "One of these two. 100% sure. Maybe.")])); down(); };
+  const bar = tray(el("div", { className: "prompt-row" }, el("p", { className: "prompt" }, "Which state?"), a.help(buttons, "Ask Fufaji", helped)), el("div", { className: "options" }, ...buttons));
 
   let done = false;
   const reply = async (n: number) => {

@@ -70,6 +70,9 @@ mark::after { content: ""; position: absolute; inset: 0; background: var(--ink);
 .prompt { margin-top: 12px; color: var(--yellow); font-weight: 700; font-size: 21px; }
 .prompt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; min-height: 40px; }
 .prompt-row .prompt { margin: 0; }
+.help { min-height: 40px; padding: 4px 14px; border: 2px solid; border-radius: 22px; background: none; font-size: 17px; white-space: nowrap; }
+.help:disabled { opacity: .45; cursor: default; }
+.option.gone { opacity: .22; text-decoration: line-through; }
 .verdict { font-weight: 700; font-size: 23px; line-height: 1.2; }
 .fact:empty { display: none; }
 .fact { color: var(--soft); }

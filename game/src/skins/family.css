@@ -57,6 +57,7 @@
 .tray-box { min-height: 160px; }
 [data-skin="family"] .prompt-row { margin: 0; }
 [data-skin="family"] .prompt { color: var(--ink); font-size: 19px; }
+[data-skin="family"] .help { min-height: 38px; border-color: var(--yellow); background: #fff6d9; color: var(--ink); font-size: 16px; }
 [data-skin="family"] .invite .link, .tray .link { display: block; margin: 2px auto 0; }
 [data-skin="family"] .option { min-height: 52px; border-radius: 16px; background: #fdeef3; border: 2px solid var(--wine); color: var(--wine); font-size: 19px; }
 @media (hover: hover) { [data-skin="family"] .option:not(:disabled):hover { background: #f9d9e4; } }

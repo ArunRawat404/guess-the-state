@@ -35,6 +35,8 @@
 @keyframes boom { from { transform: scale(0) rotate(-40deg); } to { transform: rotate(-5deg); } }
 
 [data-skin="comic"] .prompt { color: #111; font-size: 19px; font-weight: 800; }
+[data-skin="comic"] .help { background: #fff; border: 3px solid #111; color: #111; font-weight: 800; }
+[data-skin="comic"] .help:active { background: #ff3d8b; }
 [data-skin="comic"] .options { gap: 10px; }
 .talk + .options, .page + .options { margin-top: 18px; }
 [data-skin="comic"] .option { min-height: 58px; border: 4px solid #111; color: #111; font-weight: 800; font-size: 19px; background: #22c7f0; }
