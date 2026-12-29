@@ -93,7 +93,7 @@ const ask = async (a: Ask, app: HTMLElement) => {
   if (first) { scrollPage("top"); await pause(800); if (!done) down(); await document.fonts.ready; if (!done) down(); } else down(a.past.length > 0);
 };
 
-const MEMBERS: [Member, string][] = [["Papa", "Sends good morning before sunrise"], ["Fufaji", "Forwards everything, checks nothing"], ["Mummy", "Has read the news. Has made lunch"], ["Bua", "Wants to know about your wedding"], ["Chotu", "On mute since 2021"]];
+const MEMBERS: [Member, string][] = [["Papa", "Sends good morning before sunrise"], ["Fufaji", "Forwards everything, checks nothing"], ["Mummy", "Believes everything online"], ["Bua", "Wants to know about your wedding"], ["Chotu", "On mute since 2021"]];
 
 export default {
   name: "Family Group",
