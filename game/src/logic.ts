@@ -54,12 +54,15 @@ export const uncleRemoves = (q: Question, seed: number): number[] => {
   return wrong;
 };
 
+/** The headline a player shares: the first one that fooled them, or the last one if none did. */
+const shared = (qs: Question[], answers: number[]) => {
+  const missed = qs.findIndex((q, i) => q.o[answers[i]] !== q.s);
+  return { missed: missed >= 0, headline: headlineParts(qs[missed < 0 ? qs.length - 1 : missed].t).map((p) => (p.hidden ? "█████" : p.text)).join("") };
+};
 /** The message people send. It leads with a headline, so a friend starts guessing before they tap. Low scores stay out of it. */
 export const shareText = (opener: string, qs: Question[], answers: number[], link: string): string => {
-  const right = (i: number) => qs[i].o[answers[i]] === qs[i].s, missed = qs.findIndex((_, i) => !right(i));
-  const q = qs[missed < 0 ? qs.length - 1 : missed];
-  const headline = headlineParts(q.t).map((p) => (p.hidden ? "█████" : p.text)).join("");
-  return `${opener}\n\n"${headline}"\n\nWhich state? ${missed < 0 ? "I got it right. Can you?" : "I got it wrong. Your turn:"}\n${link}`;
+  const { missed, headline } = shared(qs, answers);
+  return `${opener}\n\n"${headline}"\n\nWhich state? ${missed ? "I got it wrong. Your turn:" : "I got it right. Can you?"}\n${link}`.trim();
 };
 
 /** "You did better than 64% of players", from how many people got each score. Null until enough people have played. */

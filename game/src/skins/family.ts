@@ -6,8 +6,8 @@ import "@fontsource/lobster/latin-400.css";
 import font from "@fontsource/hind/files/hind-latin-700-normal.woff2?url";
 import "../style.css";
 import "./family.css";
-import { el, month, type Ask, type Child, type Skin } from "../game.ts";
-import { titleOf } from "../logic.ts";
+import { el, month, scrollPage, type Ask, type Child, type Skin } from "../game.ts";
+import { titleOf, type Question } from "../logic.ts";
 import { STATES } from "../states.ts";
 import { familyResult, myLine, VERDICTS } from "./family-card.ts";
 import { faceSvg, type Member } from "./family-faces.ts";
@@ -34,22 +34,41 @@ const tray = (...inside: Child[]) => el("div", { className: "tray" }, el("div", 
   el("p", { className: "tiny" }, "Real headlines, found with ", el("a", { href: "https://mindcase.co", target: "_blank", rel: "noopener" }, "Mindcase")));
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const pause = (ms: number) => new Promise((r) => setTimeout(r, calm ? 0 : ms));
-const down = () => scrollTo({ top: document.documentElement.scrollHeight, behavior: calm ? "auto" : "smooth" });
-let greeted = false; // Papa's picture comes once per visit
+const down = (smooth = true) => scrollPage("end", smooth && !calm);
+
+/** Who sends a headline, what they say about it, and which reply the family gives. The same every time it is drawn. */
+const script = (q: Question, turn: number) => {
+  const [, joker, joke] = q.j?.match(/^(\w+): (.*)$/) ?? [];
+  const sender = (joker as Member | undefined) ?? SENDERS[turn];
+  return { sender, hook: joke ?? HOOKS[SENDERS.indexOf(sender)], reply: (ok: boolean) => (ok ? YES : NO)[turn] };
+};
+const forward = (q: Question, turn: number, headline: HTMLElement, cls = "") => {
+  const { sender, hook } = script(q, turn);
+  return [chip(q.d ? `Real news · ${month(q.d)}` : "Real news", cls),
+    bubble(sender, [name(sender), el("small", { className: "fwd" }, "Forwarded many times"), headline], "news-msg" + cls, true),
+    bubble(sender, [el("p", {}, hook)], cls)];
+};
+const myAnswer = (q: Question, n: number, ok: boolean) => bubble(null, [el("p", {}, STATES[q.o[n]]), el("span", { className: "react" }, ok ? "❤️ 5" : "😂 4")], ok ? "yes" : "no");
+const familyReply = (q: Question, turn: number, ok: boolean, ...more: Child[]) => {
+  const [who, words] = script(q, turn).reply(ok);
+  return bubble(who, [name(who), el("p", {}, words(STATES[q.s])), ...more]);
+};
+
+let helloRound: number | null = null; // the round Papa's picture belongs to: the first one of this visit
 
 const ask = async (a: Ask, app: HTMLElement) => {
-  let chat = app.querySelector<HTMLElement>(".chat"), hello = false;
+  let chat = app.querySelector<HTMLElement>(".chat");
+  const turn = (a.round + a.index) % 5;
+  const first = helloRound === null && a.index === 0 && a.picked === null; // Papa's picture arrives first, then the headline
+  helloRound ??= a.round;
   if (!chat || a.index === 0) {
+    // Everything said so far, so changing the theme or reloading never loses a message.
     chat = el("div", { className: "chat", "aria-live": "polite" });
-    if (a.index === 0 && a.picked === null && !greeted) {
-      greeted = hello = true;
-      chat.append(chip("Fufaji added you"), bubble("Papa", [name("Papa"), greeting()], "pic"));
-    }
+    if (helloRound === a.round) chat.append(chip("Fufaji added you"), bubble("Papa", [name("Papa"), greeting()], "pic"));
+    a.past.forEach((p, k) => { const t = (a.round + k) % 5; chat!.append(...forward(p.q, t, p.headline), myAnswer(p.q, p.n, p.ok), familyReply(p.q, t, p.ok)); });
     app.replaceChildren(chat);
   }
   app.querySelector(".tray")?.remove();
-  const turn = (a.round + a.index) % 5, [, joker, joke] = a.q.j?.match(/^(\w+): (.*)$/) ?? [];
-  const sender = (joker as Member | undefined) ?? SENDERS[turn];
   const buttons = a.q.o.map((code, n) => el("button", { type: "button", className: "option", onclick: () => void reply(n) }, STATES[code]));
   const helped = () => { chat!.append(bubble("Fufaji", [name("Fufaji"), el("p", {}, "One of these two. 100% sure. Maybe.")])); down(); };
   const bar = tray(el("div", { className: "prompt-row" }, el("p", { className: "prompt" }, "Which state?"), a.help(buttons, "Ask Fufaji", helped)), el("div", { className: "options" }, ...buttons));
@@ -58,24 +77,20 @@ const ask = async (a: Ask, app: HTMLElement) => {
   const reply = async (n: number, wait = pause) => {
     if (done) return;
     done = true;
-    const ok = a.answer(n), s = STATES[a.q.s], [who, words] = (ok ? YES : NO)[turn];
-    const mine = bubble(null, [el("p", {}, STATES[a.q.o[n]]), el("span", { className: "react" }, ok ? "❤️ 5" : "😂 4")], ok ? "yes" : "no");
-    const typing = bubble(who, [el("p", { className: "typing", "aria-label": "typing" }, el("i", {}), el("i", {}), el("i", {}))]);
+    const ok = a.answer(n);
+    const typing = bubble(script(a.q, turn).reply(ok)[0], [el("p", { className: "typing", "aria-label": "typing" }, el("i", {}), el("i", {}), el("i", {}))]);
     buttons.forEach((b, k) => { b.disabled = true; if (k === n) b.classList.add("mine"); });
-    chat!.append(mine); await wait(180);
+    chat!.append(myAnswer(a.q, n, ok)); await wait(180);
     chat!.append(typing); down(); await wait(620);
-    typing.replaceWith(bubble(who, [name(who), el("p", {}, words(s)), a.fact()]));
+    typing.replaceWith(familyReply(a.q, turn, ok, a.fact()));
     const next = el("button", { type: "button", className: "primary", onclick: a.next }, a.last ? "Show the family my score" : "Next forward");
     bar.querySelector(".tray-box")!.replaceChildren(next, a.source()); down(); next.focus({ preventScroll: true });
   };
 
-  const later = hello ? " later" : "";
-  chat.append(chip(a.q.d ? `Real news · ${month(a.q.d)}` : "Real news", later),
-    bubble(sender, [name(sender), el("small", { className: "fwd" }, "Forwarded many times"), a.headline], "news-msg" + later, true),
-    bubble(sender, [el("p", {}, joke ?? HOOKS[SENDERS.indexOf(sender)])], later));
+  chat.append(...forward(a.q, turn, a.headline, first ? " later" : ""));
   app.append(bar);
   if (a.picked !== null) return void reply(a.picked, async () => {});
-  if (hello) { scrollTo(0, 0); await pause(800); if (!done) down(); await document.fonts.ready; if (!done) down(); } else if (a.index) down(); else scrollTo(0, 0);
+  if (first) { scrollPage("top"); await pause(800); if (!done) down(); await document.fonts.ready; if (!done) down(); } else down(a.past.length > 0);
 };
 
 export default {

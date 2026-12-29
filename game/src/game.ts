@@ -13,6 +13,8 @@ export interface Ask {
   index: number; round: number; q: Question; last: boolean;
   /** Set when this headline was already answered, because the player just changed the theme. Draw it finished. */
   picked: number | null;
+  /** The headlines already answered in this round, for designs that keep them on screen. */
+  past: { q: Question; n: number; ok: boolean; headline: HTMLElement }[];
   headline: HTMLElement;
   /** Records the answer, shows the hidden place in the headline, and says whether it was right. */
   answer: (n: number) => boolean;
@@ -66,6 +68,8 @@ export const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<
   n.append(...kids.filter((k): k is Node | string => k !== null && k !== false));
   return n;
 };
+export const scrollPage = (to: "top" | "end", smooth = false) =>
+  scrollTo({ top: to === "top" ? 0 : document.documentElement.scrollHeight, behavior: smooth ? "smooth" : "instant" });
 export const month = (d: string) => new Date(d + "-01T00:00:00Z").toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
 
 export const store = {
@@ -125,7 +129,7 @@ const score = () => answers.filter((_, i) => correct(i)).length;
 
 const drawPips = () => pips.replaceChildren(...Array.from({ length: ROUND_SIZE }, (_, i) =>
   el("li", { className: i >= answers.length ? (i === answers.length ? "now" : "") : correct(i) ? "yes" : "no" })));
-const show = (...kids: Child[]) => { app.replaceChildren(...kids.filter((k): k is Node | string => !!k)); scrollTo(0, 0); };
+const show = (...kids: Child[]) => { app.replaceChildren(...kids.filter((k): k is Node | string => !!k)); scrollPage("top"); };
 
 const load = (r: number, a: number[] = [], h: number | null = null) => {
   round = r; answers = a; helped = h; replayed = false; sent = null;
@@ -176,20 +180,22 @@ const invite = (own: boolean) => {
     page.small = "You've already played these five.";
     page.buttons = [big("Play five new ones", playOn), again()];
   }
-  scrollTo(0, 0);
+  scrollPage("top");
   skin.invite(page, app);
 };
 // ---------- playing ----------
+
+const headlineOf = (q: Question, shown: boolean) => el(shown ? "h2" : "h1", { className: "headline" }, ...headlineParts(q.t).map((p) =>
+  !p.hidden ? p.text : shown ? el("mark", {}, p.text) : el("span", { className: "bar" }, el("span", { className: "sr" }, "blacked out"))));
 
 const question = (i: number) => {
   redraw = () => question(i);
   const q = ROUNDS[round][i], last = i === ROUND_SIZE - 1;
   drawPips();
-  const hidden = headlineParts(q.t).filter((p) => p.hidden);
-  const headline = el("h1", { className: "headline" }, ...headlineParts(q.t).map((p) =>
-    p.hidden ? el("span", { className: "bar" }, el("span", { className: "sr" }, "blacked out")) : p.text));
+  const hidden = headlineParts(q.t).filter((p) => p.hidden), headline = headlineOf(q, false);
   skin.ask({
     index: i, round, q, last, headline, picked: answers[i] ?? null,
+    past: answers.slice(0, i).map((n, k) => ({ q: ROUNDS[round][k], n, ok: correct(k), headline: headlineOf(ROUNDS[round][k], true) })),
     answer: (n) => {
       if (answers.length === i) {
         started();
@@ -243,7 +249,7 @@ export const classic = (c: Classic) => (a: Ask, app: HTMLElement) => {
     c.after?.(ok, a, app);
   };
   app.replaceChildren(c.frame(a.headline, a), row, el("div", { className: "options" }, ...buttons), after);
-  scrollTo(0, 0);
+  scrollPage("top");
   if (a.picked !== null) pick(a.picked);
 };
 
@@ -312,14 +318,14 @@ const count = async (st: string, body: HTMLElement) => {
       say.textContent = "";
     } catch (e) { say.textContent = (e as Error).name === "AbortError" ? "" : "That didn't work on this phone. Take a screenshot instead."; }
   };
-  const board = el("section", { className: "panel board" }), rally = el("p", { className: "rally" }), more = nextRound();
+  const board = el("section", { className: "panel board" }), rally = el("p", { className: "rally" }), upNext = nextRound();
   body.replaceChildren(
     rally, flash,
     el("section", { className: "share" }, name, whatsapp,
       el("div", { className: "pair" }, el("button", { type: "button", onclick: copy }, "Copy challenge"), el("button", { type: "button", onclick: picture }, "Get picture")), say),
     board,
-    more === null ? el("p", { className: "note" }, "You've played every headline. New ones are coming, so check back tomorrow.")
-      : el("button", { type: "button", className: "primary", onclick: () => { challenge = null; begin(more); } }, "Play five more"),
+    upNext === null ? el("p", { className: "note" }, "You've played every headline. New ones are coming, so check back tomorrow.")
+      : el("button", { type: "button", className: "primary", onclick: () => { challenge = null; begin(upNext); } }, "Play five more"),
   );
   draw();
   const again = replayed;
@@ -328,7 +334,7 @@ const count = async (st: string, body: HTMLElement) => {
   if (again) return drawBoard(board, rally, st, null);
   sent ??= send({ pid, r: round, a: mineAnswers, st });
   const saved = await sent;
-  drawBoard(board, rally, st, saved ? (saved.counted ? "Your points are in." : "Only your first game each day counts for your state.") : "The state table is resting. Your score is saved on this phone and will be added next time.");
+  drawBoard(board, rally, st, saved ? (saved.counted ? "Your points are in." : "You've already added your points today. Come back tomorrow to add more.") : "The state table is resting. Your score is saved on this phone and will be added next time.");
 };
 
 const drawBoard = (board: HTMLElement, rally: HTMLElement, st: string, status: string | null) => {
