@@ -96,6 +96,9 @@
 [data-skin="family"] .beat { margin-top: -4px; font-weight: 700; }
 [data-skin="family"] .rally { padding: 6px 14px; border-radius: 16px; background: #fff7ef; }
 [data-skin="family"] #theme { border-color: #ffffff80; color: #fff; }
+/* Small phones: one face in the group picture, then none, so the theme button always fits. */
+@media (max-width: 380px) { .group { width: 32px; } .group .face:last-child { display: none; } .group .face { top: 4px; } }
+@media (max-width: 345px) { .group { display: none; } }
 @media (max-width: 420px) { [data-skin="family"] #theme { padding: 0 1px; border-color: transparent; } [data-skin="family"] #theme .word { display: none; } }
 [data-skin="family"] .panel { border-radius: 22px; }
 [data-skin="family"] select, [data-skin="family"] input { background: #fff; border: 2px solid #b58a97; border-radius: 16px; font-size: 19px; }

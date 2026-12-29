@@ -75,7 +75,7 @@ const ask = async (a: Ask, app: HTMLElement) => {
     bubble(sender, [el("p", {}, joke ?? HOOKS[SENDERS.indexOf(sender)])], later));
   app.append(bar);
   if (a.picked !== null) return void reply(a.picked, async () => {});
-  if (hello) { scrollTo(0, 0); await pause(800); if (!done) down(); } else if (a.index) down(); else scrollTo(0, 0);
+  if (hello) { scrollTo(0, 0); await pause(800); if (!done) down(); await document.fonts.ready; if (!done) down(); } else if (a.index) down(); else scrollTo(0, 0);
 };
 
 export default {

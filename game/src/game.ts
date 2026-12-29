@@ -285,7 +285,7 @@ const send = async (p: Play): Promise<Saved | null> => {
 const count = async (st: string, body: HTMLElement) => {
   const n = score(), qs = ROUNDS[round], mineAnswers = answers;
   store.set("spot", null);
-  const name = el("input", { type: "text", maxLength: 16, placeholder: "Your name, so friends know it's you", autocomplete: "given-name", value: store.get("name", ""), "aria-label": "Your name" });
+  const name = el("input", { type: "text", maxLength: 16, placeholder: "Your name (friends see it)", autocomplete: "given-name", value: store.get("name", ""), "aria-label": "Your name" });
   const r = (): Result => ({ score: n, code: st, state: STATES[st], who: cleanName(name.value) });
   const query = () => challengeQuery({ round, score: n, state: st, name: r().who });
   const link = () => `${location.origin}/${theme === "family" ? "f" : "s"}/${n}-${st}/${query()}`; // each has its own preview picture
