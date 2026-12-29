@@ -1,5 +1,6 @@
 // Uncle ji and the comic share picture, as plain SVG text. The page, the build script and the icon all use these.
 import { esc, fit } from "../card.ts";
+import { titleOf } from "../logic.ts";
 
 export type Mood = "idle" | "happy" | "cool" | "shock" | "cry";
 export const L = 'stroke="#111" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"';
@@ -32,12 +33,15 @@ export const starPoints = (cx: number, cy: number, rx: number, ry: number, n = 1
   return `${(cx + Math.cos(t) * rx * r).toFixed(1)},${(cy + Math.sin(t) * ry * r).toFixed(1)}`;
 }).join(" ");
 
-const ENDINGS = (s: string) => [`${s} FAINTS IN SHOCK`, `PLOT TWIST IN ${s}`, `${s}'S COMIC SIDEKICK`, `${s}'S SIDE HERO`, `ALMOST ${s}'S HERO`, `${s}'S HERO ARRIVES`];
-export const lines = (n: number, state: string, who: string): [string, string] => [`${(who || "Unknown hero").toUpperCase()} GETS ${n} OUT OF 5`, ENDINGS(state.toUpperCase())[n]];
+/** The two rows in the star. Low scores show the title but not the number. */
+export const star = (n: number, who: string): [string, string] => {
+  const w = who.toUpperCase();
+  return n >= 3 ? [w ? `${w} GOT` : "I GOT", `${n} OUT OF 5`] : [w ? `${w} IS` : "I AM", `OFFICIALLY ${titleOf(n).article.toUpperCase()}`];
+};
 
 const OUT = 'stroke="#111" paint-order="stroke" stroke-linejoin="round" text-anchor="middle"';
 /** The 1200 by 630 picture. "n" is null for the general picture that isn't about anyone's score. */
-export const comicCard = (top: [string, string], bottom: string, n: number | null, site: string, css = "") => {
+export const comicCard = (top: [string, string], bottom: string, n: number | null, small: string, css = "") => {
   const a = fit(top[0], 560, 96, 0.55), m = fit(top[1], 560, 104, 0.55), b = fit(bottom, 1070, 96, 0.55);
   const rays = Array.from({ length: 12 }, (_, i) => {
     const p = (k: number) => { const t = (k / 24) * Math.PI * 2; return `${(270 + Math.cos(t) * 1400).toFixed(0)},${(330 + Math.sin(t) * 1400).toFixed(0)}`; };
@@ -48,10 +52,8 @@ export const comicCard = (top: [string, string], bottom: string, n: number | nul
 <g transform="translate(790 206) rotate(-4)"><polygon points="${starPoints(0, 0, 400, 192, 18, 0.82)}" fill="#ff2d6f" stroke="#111" stroke-width="10" stroke-linejoin="round"/>
 <text x="0" y="${-50 + a * 0.36}" font-size="${a}" fill="#fff" ${OUT} stroke-width="13">${esc(top[0])}</text><text x="0" y="${56 + m * 0.36}" font-size="${m}" fill="#ffe500" ${OUT} stroke-width="14">${esc(top[1])}</text></g>
 <rect x="30" y="442" width="1140" height="158" fill="#22c7f0" stroke="#111" stroke-width="10"/><text x="600" y="${506 + b * 0.36}" font-size="${b}" fill="#fff" ${OUT} stroke-width="13">${esc(bottom)}</text>
-<text x="600" y="585" font-size="${fit(site, 900, 30, 0.62)}" fill="#111" text-anchor="middle" letter-spacing="2">${esc(site)}</text></svg>`;
+<text x="600" y="585" font-size="${fit(small, 1040, 30, 0.62)}" fill="#111" text-anchor="middle" letter-spacing="2">${esc(small)}</text></svg>`;
 };
-/** The picture for someone's result, from the two lines they share. */
-export const resultCard = ([one, two]: [string, string], n: number, site: string, css = "") => {
-  const cut = one.lastIndexOf(" GETS ") + 5;
-  return comicCard([one.slice(0, cut), one.slice(cut + 1)], two, n, site, css);
-};
+/** The picture for someone's result. */
+export const resultCard = (n: number, state: string, who: string, site: string, css = "") =>
+  comicCard(star(n, who), titleOf(n).name.toUpperCase(), n, `TEAM ${state.toUpperCase()}  ·  ${site}`, css);

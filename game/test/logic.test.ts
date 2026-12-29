@@ -21,6 +21,24 @@ test("every question is playable", () => {
     }
   }
 });
+test("rounds open with something guessable and jokes don't give the state away", () => {
+  for (const [i, r] of rounds.entries()) {
+    assert.ok(r.filter((q) => q.l !== "W").length >= 3, `round ${i + 1} is too hard`);
+    for (const q of r) if (q.j) assert.ok(!q.j.includes(STATES[q.s]), q.j);
+  }
+  assert.ok(rounds[0].every((q) => q.j), "round 1 has a joke for every headline");
+});
+test("the shared message never gives an answer or a low score away", () => {
+  for (const r of rounds) {
+    const right = r.map((q) => q.o.indexOf(q.s)), wrong = right.map((k) => (k + 1) % 4);
+    const bad = L.shareText("Hi.", r, wrong, "LINK"), good = L.shareText("Hi.", r, right, "LINK");
+    assert.match(bad, /I got it wrong/); assert.match(good, /Can you\?/);
+    for (const [m, q] of [[bad, r[0]], [good, r[4]]] as const) {
+      assert.ok(!m.includes("[[") && !m.includes(STATES[q.s]), m);
+      for (const p of L.headlineParts(q.t)) if (p.hidden) assert.ok(!m.includes(p.text), m);
+    }
+  }
+});
 test("the day changes at midnight in India", () => {
   assert.equal(L.indiaDay(Date.parse("2026-12-31T18:29:59Z")), "2026-12-31");
   assert.equal(L.indiaDay(Date.parse("2026-12-31T18:30:00Z")), "2027-01-01");

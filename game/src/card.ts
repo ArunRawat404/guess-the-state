@@ -1,4 +1,4 @@
-// Helpers for the pictures players save and share.
+// Helpers for the share pictures. The same drawings make the link previews (at build time) and the picture players save.
 export const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 /** Largest type size that keeps a line inside a width. "wide" is how wide the average letter is in that font. */
 export const fit = (s: string, width: number, max: number, wide = 0.475) => Math.min(max, Math.floor(width / (s.length * wide)));

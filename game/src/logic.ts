@@ -1,7 +1,8 @@
 // Rules shared by the page and the server. No browser or network code here, so it can be tested on its own.
 import { STATES } from "./states.ts";
 
-export interface Question { t: string; s: string; o: string[]; p: string; u: string; d: string }
+/** t headline, s state, o four options, p publisher, u link, d month, l level (E, M or W), j "Fufaji: what he says about it" */
+export interface Question { t: string; s: string; o: string[]; p: string; u: string; d: string; l: string; j?: string }
 export interface Challenge { round: number; score: number; state: string | null; name: string }
 export interface StateRow { state: string; plays: number; points: number }
 
@@ -37,6 +38,21 @@ export const readChallenge = (search: string, rounds: number): Challenge | null 
   if (!Number.isInteger(round) || round < 1 || round > rounds) return null;
   if (!Number.isInteger(score) || score < 0 || score > ROUND_SIZE) return null;
   return { round: round - 1, score, state: st in STATES ? st : null, name: cleanName(q.get("n") ?? "") };
+};
+
+/** What a score makes you. A funny title is worth sharing at any score, and it makes a friend ask what they would get. */
+const TITLES = ["a Certified NRI", "a Lost Tourist", "a Window Seat Traveller", "a Chai Tapri Expert", "a Walking GPS", "the Sarpanch of India"];
+export const titleOf = (score: number): { full: string; name: string; article: string } => {
+  const full = TITLES[score], cut = full.indexOf(" ");
+  return { full, article: full.slice(0, cut), name: full.slice(cut + 1) };
+};
+
+/** The message people send. It leads with a headline, so a friend starts guessing before they tap. Low scores stay out of it. */
+export const shareText = (opener: string, qs: Question[], answers: number[], link: string): string => {
+  const right = (i: number) => qs[i].o[answers[i]] === qs[i].s, missed = qs.findIndex((_, i) => !right(i));
+  const q = qs[missed < 0 ? qs.length - 1 : missed];
+  const headline = headlineParts(q.t).map((p) => (p.hidden ? "█████" : p.text)).join("");
+  return `${opener}\n\n"${headline}"\n\nWhich state? ${missed < 0 ? "I got it right. Can you?" : "I got it wrong. Your turn:"}\n${link}`;
 };
 
 export const average = (r: StateRow): number => (r.plays ? r.points / r.plays : 0);

@@ -37,7 +37,8 @@ ol { padding: 0; list-style: none; }
 
 /* ---------- header ---------- */
 
-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; }
+header { display: flex; align-items: center; gap: 10px; padding: 10px 0; }
+#pips { margin-left: auto; }
 .logo { font-size: 23px; line-height: 1; color: var(--paper); text-decoration: none; white-space: nowrap; }
 #pips { display: flex; gap: 5px; }
 #pips li { width: 20px; height: 8px; background: var(--studio-2); }
@@ -46,8 +47,6 @@ header { display: flex; align-items: center; justify-content: space-between; pad
 #pips .no { background: var(--red); }
 
 /* ---------- the news card ---------- */
-
-.dare { background: var(--yellow); color: var(--ink); padding: 9px 14px; font-weight: 500; }
 
 .headline { padding: 16px 14px 18px; font-size: clamp(25px, 7.6vw, 34px); line-height: 1.16; font-weight: 700; text-wrap: pretty; overflow-wrap: anywhere; }
 
@@ -69,6 +68,8 @@ mark::after { content: ""; position: absolute; inset: 0; background: var(--ink);
 
 .after { margin-top: 12px; min-height: 128px; }
 .prompt { margin-top: 12px; color: var(--yellow); font-weight: 700; font-size: 21px; }
+.prompt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; min-height: 40px; }
+.prompt-row .prompt { margin: 0; }
 .verdict { font-weight: 700; font-size: 23px; line-height: 1.2; }
 .fact:empty { display: none; }
 .fact { color: var(--soft); }
@@ -101,7 +102,7 @@ input::placeholder { color: var(--soft); opacity: 1; }
 .note:empty { display: none; }
 
 .board { margin-top: 18px; }
-.rally { margin-top: 4px; }
+.rally { margin: 0 0 12px; text-align: center; }
 .table { margin-top: 12px; }
 .table li { display: grid; grid-template-columns: 26px 1fr auto 40px; align-items: baseline; gap: 8px; padding: 8px; border-top: 1px solid #36407c; }
 .table small { color: var(--soft); font-size: 16px; }
