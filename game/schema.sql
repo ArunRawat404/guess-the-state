@@ -1,0 +1,17 @@
+-- One counted score per player per day. Three small writes per player keeps us inside the free plan.
+CREATE TABLE IF NOT EXISTS plays (
+  day TEXT NOT NULL, pid TEXT NOT NULL, state TEXT NOT NULL, round INTEGER NOT NULL, score INTEGER NOT NULL,
+  PRIMARY KEY (day, pid)
+) WITHOUT ROWID;
+CREATE TABLE IF NOT EXISTS states (
+  state TEXT PRIMARY KEY, plays INTEGER NOT NULL DEFAULT 0, points INTEGER NOT NULL DEFAULT 0
+) WITHOUT ROWID;
+-- How many players got each of the five headlines right, by round.
+CREATE TABLE IF NOT EXISTS rounds (
+  round INTEGER PRIMARY KEY, plays INTEGER NOT NULL DEFAULT 0,
+  q0 INTEGER NOT NULL DEFAULT 0, q1 INTEGER NOT NULL DEFAULT 0, q2 INTEGER NOT NULL DEFAULT 0,
+  q3 INTEGER NOT NULL DEFAULT 0, q4 INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS reports (
+  round INTEGER NOT NULL, q INTEGER NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (round, q)
+) WITHOUT ROWID;
