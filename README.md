@@ -2,6 +2,8 @@
 
 Real, crazy Indian headlines with the place blacked out. Can you guess which state it happened in?
 
+**[Play it now: guess-the-state.pages.dev](https://guess-the-state.pages.dev)**
+
 ![A round of the game: the family chat, then the comic theme, then the result](docs/demo.gif)
 
 Five headlines, four choices each, about a minute. You get a funny title, your points go to your state, and you can challenge a friend to the same five headlines.
