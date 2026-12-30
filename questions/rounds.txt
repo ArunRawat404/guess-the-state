@@ -1,5 +1,5 @@
 # The rounds, in play order. Round 1 is what everyone plays first.
-# Each round: 2 easy, 2 medium, 1 weird, from 5 different states. Aim: an average player gets about 3 of 5.
+# Each round: five different states, at most 2 weird. Easy = the headline itself gives a clue. Medium = you can rule some states out. Weird = a guess.
 #   LEVEL | words that find the headline in picks.txt | the 3 wrong states | who says what about it (optional, must not give the state away)
 # Once the game is live, never change a round that has been played. Challenge links point at it. Add new rounds at the end.
 
@@ -9,44 +9,44 @@ E | Ronaldo Fans | HR RJ BR | Chotu: finally an office meeting I would attend ðŸ
 M | Mutton That Won't Cook | GJ RJ HP | Mummy: Three whistles, then slow gas. Why police?
 W | Scorpio On The Roof | MP RJ JH | Fufaji: Hamare zamane mein hum cycle ko kamre mein sulaate the.
 
-E | 'Astronauts' land | OD KL AS | Fufaji: Hamare zamane mein chaand door tha. Ab ghar ke bahar hai.
-E | release puppies | PB WB KL | Chotu: where do I complain to get 5 free puppies
+M | 'Astronauts' land | OD KL AS | Fufaji: Hamare zamane mein chaand door tha. Ab ghar ke bahar hai.
+M | release puppies | PB WB KL | Chotu: where do I complain to get 5 free puppies
 M | 'Dubai, UAE' | PB BR GJ | Bua: Dubai by bus? Book 6 seats, beta.
 M | elephant Momo | RJ HR GA | Mummy: The elephant gets a birthday party. You don't even call me.
 W | Climbs Tree And Showers | MP BR HR | Fufaji: Hamare zamane mein bandar sirf kela lete the.
 
-E | bathes on roof | KL GJ WB | Mummy: And you won't bathe even with hot water.
+M | bathes on roof | KL GJ WB | Mummy: And you won't bathe even with hot water.
 E | sings for Messi | PB RJ GJ | Papa: Nobody sang when I got promoted.
 M | desi jugaad traps | SK HP MZ | Fufaji: Hamare zamane mein topi hoti thi.
 M | Holi With Fresh Butter | TN GJ OD | Mummy: Do these people know the price of butter?
 W | crocodile on his shoulder | OD WB AS | Chotu: and I'm not allowed to get a cat
 
-E | 'Child Support' | PB BR OD
-E | steals bicycle | TN WB UK
+M | 'Child Support' | PB BR OD
+M | steals bicycle | TN WB UK
 M | ladoos melt | SK KL HP
 M | FIFA World Cup dream | HR RJ UP
 W | throws almonds | UP BR MH
 
-E | Monkey drinks alcohol | TN GJ RJ
+M | Monkey drinks alcohol | TN GJ RJ
 E | Lanz Bulldog | KL AS MH
 M | without doors or locks | KL BR TN
 M | call each other | RJ HR GJ
 W | face-scan | KA TN GJ
 
 E | Rs 81,800 | TN WB GJ
-E | 300 guards | TN PB AS
+M | 300 guards | TN PB AS
 M | pineapple festival | RJ HR PB
 M | Cobra in the bedroom | HP PB DL
 W | Happy Birthday, Basanti | HR PB BR
 
 E | Metro ride | GA HP MZ
-E | making waves | KL AS PB
+M | making waves | KL AS PB
 M | 10000 Feet | GJ TN WB
 M | No Shopkeeper | JH UP RJ
 W | man in a dog suit | UP MH RJ
 
-E | Bachelor's Protest | AS HP KL
-E | funeral ride | UP WB RJ
+M | Bachelor's Protest | AS HP KL
+M | funeral ride | UP WB RJ
 M | Tie Rakhis To Trees | PB GA KL
 M | smash 55 phones | KL OD GA
 W | DNA test | UP CG MP
@@ -69,19 +69,19 @@ M | costliest mango | HP PB DL
 M | Stone Fair | KL GJ WB
 W | Falls Asleep While | AP KA TN
 
-E | stone elephant | KL PB AS
+M | stone elephant | KL PB AS
 E | Border Brew | KL TN GA
 M | angry woman staring | PB UP AS
 M | Rs 2,000 challan | KL AS TN
 W | Touch The Car | UP JH MP
 
-E | gate-pulling | GJ KL HR
+M | gate-pulling | GJ KL HR
 M | Phone Numbers, Maths Sums | GJ PB HP
 M | one kitchen | WB KL AS
 M | Hung Corn Outside | KL TN GJ
 W | Fist-Fight Holi | MH KA RJ
 
-E | drain water | PB KL HP
+M | drain water | PB KL HP
 M | Stone Battle | KL OD GJ
 M | Book Village | GJ GA TG
 W | Pillow Seller | AP KA KL

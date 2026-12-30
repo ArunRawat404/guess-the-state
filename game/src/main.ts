@@ -11,9 +11,10 @@ const saved = store.get<string>("theme", "");
 const theme: Theme = linked ?? (saved === "comic" || saved === "family" ? saved : Math.random() < 0.5 ? "comic" : "family");
 
 document.documentElement.dataset.skin = theme;
+const skin = await load(theme);
+document.body.hidden = false; // before the game starts, because a hidden page can't scroll to the newest message
 startGame({
-  skin: await load(theme), theme, fromLink: !!linked, load,
+  skin, theme, fromLink: !!linked, load,
   icon: { comic: `<svg viewBox="22 0 180 180">${uncleSvg("idle")}</svg>`, family: faceSvg("Mummy") },
   label: { comic: "Comic", family: "Chat" },
 });
-document.body.hidden = false;

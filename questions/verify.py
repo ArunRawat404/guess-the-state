@@ -8,12 +8,24 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "verified.json"
-PLACES = {  # words that prove an article is about the state
-    "AP": "Andhra", "AR": "Arunachal", "AS": "Assam|Guwahati", "BR": "Bihar", "CG": "Chhattisgarh|Bilaspur|Raipur", "DL": "Delhi", "GA": "Goa",
-    "GJ": "Gujarat|Surat", "HR": "Haryana", "HP": "Himachal|Shimla", "JK": "Kashmir|J&K|Jammu", "JH": "Jharkhand|Ranchi", "KA": "Karnataka|Bengaluru",
-    "KL": "Keralam?|Kochi", "MP": "Madhya Pradesh|Ujjain|Khandwa", "MH": "Maharashtra|Nashik|Solapur", "MN": "Manipur|Imphal", "ML": "Meghalaya",
-    "MZ": "Mizoram|Aizawl", "NL": "Nagaland", "OD": "Odisha|Bolangir", "PB": "Punjab|Jalandhar|Patiala", "RJ": "Rajasthan|Jaipur", "SK": "Sikkim",
-    "TN": "Tamil Nadu", "TG": "Telangana|Hyderabad", "TR": "Tripura", "UP": "Uttar Pradesh|\\bUP\\b|Meerut", "UK": "Uttarakhand", "WB": "Bengal|Kolkata"}
+PLACES = {  # words that prove an article is about the state. build.py also uses them to stop a headline from showing its answer
+    "AP": "Andhra|Visakhapatnam|Vizag|Vijayawada|Tirupati|Guntur|Kurnool|Nellore", "AR": "Arunachal|Itanagar|Tawang|Ziro",
+    "AS": "Assam|Guwahati|Narangi|Dibrugarh|Jorhat|Silchar|Majuli|Kaziranga|Bihu", "BR": "Bihar|Patna|Gaya|Muzaffarpur|Bhagalpur|Darbhanga|Begusarai|Purnia|Chhath",
+    "CG": "Chhattisgarh|Bilaspur|Raipur|Semra|Bastar|Bhilai|Durg|Korba", "DL": "Delhi", "GA": "Goa|Panaji|Margao|Vasco",
+    "GJ": "Gujarat|Surat|Morbi|Ahmedabad|Vadodara|Rajkot|Bhavnagar|Jamnagar|Kutch|Junagadh", "HR": "Haryana|Nuh|Gurugram|Gurgaon|Faridabad|Hisar|Rohtak|Panipat|Karnal|Sonipat|Ambala",
+    "HP": "Himachal|Shimla|Dhami|Manali|Kullu|Dharamshala|Kangra|Spiti", "JK": "Kashmir|J&K|Jammu|Srinagar|Aragam|Anantnag|Baramulla|Pulwama|Bandipora",
+    "JH": "Jharkhand|Ranchi|Jamshedpur|Dhanbad|Bokaro|Deoghar|Hazaribagh",
+    "KA": "Karnataka|Bengaluru|Bangalore|Freedom Park|Mysuru|Mysore|Mangaluru|Hubballi|Belagavi|Udupi|Shivamogga|Kalaburagi",
+    "KL": "Keralam?|Kochi|KSEB|Onam|Thiruvananthapuram|Kozhikode|Thrissur|Kannur|Kollam|Alappuzha|Wayanad|Malappuram|Palakkad",
+    "MP": "Madhya Pradesh|Ujjain|Khandwa|Amarkantak|Bhopal|Indore|Gwalior|Jabalpur|Rewa|Satna|Khajuraho|Mandsaur",
+    "MH": "Maharashtra|Nashik|Solapur|Mumbai|Pune|Nagpur|Thane|Kolhapur|Satara|Sangli|Latur|Nanded|Shingnapur", "MN": "Manipur|Imphal|Ima Keithel",
+    "ML": "Meghalaya|Mawlynnong|Shillong|Cherrapunji|Kongthong|Khasi", "MZ": "Mizoram|Aizawl", "NL": "Nagaland|Hornbill|Kohima|Dimapur|Naga",
+    "OD": "Odisha|Bolangir|Bhubaneswar|Cuttack|Rourkela|Sambalpur|Balasore|Ganjam", "PB": "Punjab|Jalandhar|Patiala|Ludhiana|Amritsar|Bathinda|Mohali|Moga",
+    "RJ": "Rajasthan|Jaipur|Jodhpur|Udaipur|Kota|Bikaner|Ajmer|Jaisalmer|Alwar|Sikar|Barmer", "SK": "Sikkim|Gangtok",
+    "TN": "Tamil Nadu|Hosur|Chennai|Coimbatore|Madurai|Tiruchirappalli|Trichy|Tirunelveli|Vellore|Thanjavur|Jallikattu|Pongal",
+    "TG": "Telangana|Hyderabad|Warangal|Karimnagar|Nizamabad|Khammam|Bathukamma|Bonalu", "TR": "Tripura|Agartala",
+    "UP": "Uttar Pradesh|\\bUP\\b|Meerut|Lucknow|Kanpur|Agra|Varanasi|Prayagraj|Noida|Ghaziabad|Gorakhpur|Bareilly|Aligarh|Mathura|Ayodhya|Fatehpur|Jhansi",
+    "UK": "Uttarakhand|Dehradun|Haridwar|Rishikesh|Nainital|Mussoorie|Almora|Champawat", "WB": "Bengal|Kolkata|Howrah|Darjeeling|Siliguri|Asansol|Bardhaman"}
 norm = lambda s: re.sub(r"\W+", "", s.lower())
 
 
@@ -45,7 +57,7 @@ def check(p):
 if __name__ == "__main__":
     rows, done = collected(), {}
     if OUT.exists():
-        done = {q["text"]: q for q in json.loads(OUT.read_text()) if q["ok"]}
+        done = {norm(q["text"]): q for q in json.loads(OUT.read_text()) if q["ok"]}
     picks = []
     for line in (HERE / "picks.txt").read_text().splitlines():
         if not line.strip() or line.startswith("#"): continue
@@ -53,7 +65,8 @@ if __name__ == "__main__":
         plain = text.replace("[[", "").replace("]]", "")
         hit = next((r for r in rows if norm(plain) in norm(r["title"] or "")), None)
         if not hit: print("NO MATCH:", state, plain); continue
-        picks.append(done.get(text) or {"state": state, "text": text, "title": hit["title"], "source": hit["source"], "date": hit["publishedAt"], "link": hit["articleUrl"]})
+        old = done.get(norm(text))  # same words, though maybe a new [[ ]]
+        picks.append({**old, "text": text} if old else {"state": state, "text": text, "title": hit["title"], "source": hit["source"], "date": hit["publishedAt"], "link": hit["articleUrl"]})
     with cf.ThreadPoolExecutor(16) as pool:
         res = list(pool.map(lambda p: p if p.get("ok") else check(p), picks))
     OUT.write_text(json.dumps(res, ensure_ascii=False, indent=1))

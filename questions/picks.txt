@@ -1,5 +1,6 @@
 # One question per line:  STATE CODE | headline, with [[ ]] around the words to black out
-# The headline must match the original word for word. verify.py checks this. Leave town names showing: they are the clue.
+# The headline must match the original word for word. verify.py checks this.
+# Hide every name that belongs to one state: towns, villages, temples, and festivals only one state has. build.py stops if a known one shows.
 AP | [[Andhra]] Man Goes To Police With Mutton That Won't Cook, Files Bizarre Complaint
 AR | At 10000 Feet, This [[Arunachal]] Village Keeps a 1000-Year Paper Craft Alive
 AR | Built by the Indian Army: Explore the viral 'Border Brew Cafe' in [[Arunachal Pradesh]]
@@ -10,48 +11,48 @@ BR | 12-Inch Box, 1 Break: [[Bihar]] Mall's Bizarre 'Touch The Car' Contest Gets
 BR | Forget property disputes, [[Bihar]] police orders DNA test to settle who owns a buffalo
 BR | [[Bihar]] farmer casually walks into police station with a crocodile on his shoulder
 CG | Upset over missing files, man throws almonds on officer's desk to 'improve memory'
-CG | In A Long-Standing Tradition In [[Chhattisgarh's]] Semra, Villagers Celebrate Diwali A Week Ahead
+CG | In A Long-Standing Tradition In [[Chhattisgarh's Semra]], Villagers Celebrate Diwali A Week Ahead
 DL | [[Delhi]] heatwave so intense that ladoos melt into ‘halwa’ in viral video
 DL | Spotted! Monkey takes [[Delhi]] Metro ride, sparks amusement and security concerns
 GJ | No cooking at home, meals prepared in one kitchen. [[Gujarat]] village’s unique food tradition
-GJ | [[Gujarat's]] Morbi puzzled by well that won't stop making waves despite no seismic activity
-GJ | Surat woman steals bicycle, quietly returns it next day with apology
-HR | In [[Haryana's]] Nuh, young men smash 55 phones to mark exit from addiction
+GJ | [[Gujarat's Morbi]] puzzled by well that won't stop making waves despite no seismic activity
+GJ | [[Surat]] woman steals bicycle, quietly returns it next day with apology
+HR | In [[Haryana's Nuh]], young men smash 55 phones to mark exit from addiction
 HR | [[Haryana]] Women Compete In Six-Hour Challenge To Win Sewing Machine, Video Goes Viral
 HR | [[Haryana]] man gets Rs 2,000 challan, but the location recorded leaves him baffled
-HP | Why Do Villagers Throw Stones At Each Other During [[Himachal Pradesh’s]] 400-Year-Old Dhami Stone Fair?
-HP | Monkey snatches pensioner’s Rs 81,800 in Shimla, throws cash down a hill
-JK | [[Kashmir]] Book Village: How Aragam Turned Homes Into Libraries for Students
+HP | Why Do Villagers Throw Stones At Each Other During [[Himachal Pradesh’s]] 400-Year-Old [[Dhami]] Stone Fair?
+HP | Monkey snatches pensioner’s Rs 81,800 in [[Shimla]], throws cash down a hill
+JK | [[Kashmir]] Book Village: How [[Aragam]] Turned Homes Into Libraries for Students
 JK | In [[Kashmir]], a 400-year-old fishing festival keeps community tradition alive
 JK | Age fraud: [[J&K]] man turns 1-yr younger than son
-JH | Monkey drinks alcohol at Ranchi wine shop, sleeps inside before rescue team steps in
+JH | Monkey drinks alcohol at [[Ranchi]] wine shop, sleeps inside before rescue team steps in
 JH | Why Do Tribal Women In [[Jharkhand]] Tie Rakhis To Trees On Raksha Bandhan?
 KA | Rs 9 Lakh To Remember A Ram: [[Karnataka’s]] Unusual Memorial For An Animal
 KA | At this village in [[Karnataka]], farmers discuss Shakespeare, Hemingway and Kalidasa
-KA | Autorickshaw, cab drivers give bike taxis ‘funeral ride’ during protest at Bengaluru’s Freedom Park
+KA | Autorickshaw, cab drivers give bike taxis ‘funeral ride’ during protest at [[Bengaluru’s Freedom Park]]
 KA | Who is this angry woman staring from [[Karnataka’s]] buildings? Internet can’t stop guessing
-KA | Bizarre "Child Support" Dispute Over Kittens Goes Viral, Bengaluru Police Intervenes
+KA | Bizarre "Child Support" Dispute Over Kittens Goes Viral, [[Bengaluru]] Police Intervenes
 KL | Power Cut Can't Stop Ronaldo Fans in [[Kerala]], Protest by Watching Match at [[KSEB]] Office
-KL | This [[Kerala]] Village Has Celebrated Onam With Christmas-Style Carols for 40 Years
+KL | This [[Kerala]] Village Has Celebrated [[Onam]] With Christmas-Style Carols for 40 Years
 KL | [[Keralam]] Passport Officer Finds Phone Numbers, Maths Sums Scribbled Across Booklet
 MP | A man in a dog suit, a peculiar protest in [[Madhya Pradesh]] Collectorate office
-MP | Ujjain temple asks 300 guards to jump on foot bridge in bizarre durability test
-MP | Man gets trapped under stone elephant at Amarkantak Temple in [[Madhya Pradesh]]
+MP | [[Ujjain]] temple asks 300 guards to jump on foot bridge in bizarre durability test
+MP | Man gets trapped under stone elephant at [[Amarkantak]] Temple in [[Madhya Pradesh]]
 MH | For 300 years, this [[Maharashtra]] village has lived without doors or locks
-MH | Nashik stray dog menace: Protesters release puppies on civic official's table
-MH | Solapur: Bachelor's Protest Highlights Rural [[Maharashtra's]] Marriage Crisis
+MH | [[Nashik]] stray dog menace: Protesters release puppies on civic official's table
+MH | [[Solapur]]: Bachelor's Protest Highlights Rural [[Maharashtra's]] Marriage Crisis
 MN | [[Manipur]] man delays buying ₹2 lakh laptop to fulfil lifelong FIFA World Cup dream: 'I'm finally going'
 ML | There's a village in [[Meghalaya]] where people call each other through musical tunes
-ML | India's cleanest village closes to tourists on Sunday: Mawlynnong opts for a break
-NL | [[Nagaland]] revives 57-year-old gate-pulling ceremony as 1,500 villagers haul 2,000-kg gate at Hornbill Festival
+ML | India's cleanest village closes to tourists on Sunday: [[Mawlynnong]] opts for a break
+NL | [[Nagaland]] revives 57-year-old gate-pulling ceremony as 1,500 villagers haul 2,000-kg gate at [[Hornbill]] Festival
 OD | An [[Odisha]] farmer grew world’s costliest mango; now, he’s guarding it at night fearing theft
-OD | Youth walks into BDO office with drain water to protest civic neglect in Bolangir
-PB | Dogs own 165 bighas of land in [[Punjab]]: Gifted by Maharaja of Patiala, measured by a dog
-PB | Jalandhar’s scrap find turns internet sensation; German Lanz Bulldog vintage tractor sells for Rs 1.25 crore
-RJ | 'Astronauts' land on road craters: Over 100 Jaipur residents stage unique protest against potholes
+OD | Youth walks into BDO office with drain water to protest civic neglect in [[Bolangir]]
+PB | Dogs own 165 bighas of land in [[Punjab]]: Gifted by Maharaja of [[Patiala]], measured by a dog
+PB | [[Jalandhar’s]] scrap find turns internet sensation; German Lanz Bulldog vintage tractor sells for Rs 1.25 crore
+RJ | 'Astronauts' land on road craters: Over 100 [[Jaipur]] residents stage unique protest against potholes
 RJ | [[Rajasthan]] Principal Submits Request For School Playground To Municipality In 'Murga' Position
 RJ | [[Rajasthan]] man uses 10 kg milk can to shield his head from heat, but his desi jugaad traps him
-TN | [[Tamil Nadu]] man buys bus ticket to Hosur, gets 'Dubai, UAE' as destination
+TN | [[Tamil Nadu]] man buys bus ticket to [[Hosur]], gets 'Dubai, UAE' as destination
 TN | [[Tamil Nadu]] Villages Celebrate a Silent Diwali to Protect Bats Living in Their Trees
 TN | No matter the name, it must begin with this letter! A unique tradition in [[Tamil Nadu]] village
 TN | No Shop, No Counter! [[Tamil Nadu]] Pillow Seller Makes A Sale From A Moving Truck
@@ -62,16 +63,16 @@ UP | [[UP]] farmers use unusual 'bear trick' to protect fields from monkeys
 UP | Fix it ASAP: Frustrated by network woes, villagers tie tower worker to pole in [[UP]]
 UP | Happy Birthday, Basanti! [[UP]] Buffalo Gets Cake, Balloons and a Party Bigger Than Most Humans
 UP | Monkey Snatches ₹2 Lakh Bag In [[UP]] Court, Climbs Tree And Showers Currency Notes From Above
-UP | Meerut man bathes on roof of moving Hyundai Aura in freezing cold to win Rs 5,100 bet with nephew
+UP | [[Meerut]] man bathes on roof of moving Hyundai Aura in freezing cold to win Rs 5,100 bet with nephew
 UK | High Above The Clouds, This [[Uttarakhand]] Village Plays Holi With Fresh Butter
 UK | Forget Rakhi Gifts: This [[Uttarakhand]] Village Marks Raksha Bandhan With A 'Stone Battle' For 9 Minutes
 UK | This [[Uttarakhand]] Village Has Hung Corn Outside Homes for Generations
 WB | Cobra in the bedroom: [[Bengal]] villages show rare tradition of snake coexistence
 GA | This unique [[Goa]] festival sees thousands jump into wells
-MZ | No Honking, No Lane Jumping: Anand Mahindra Applauds Aizawl's Traffic Culture
+MZ | No Honking, No Lane Jumping: Anand Mahindra Applauds [[Aizawl's]] Traffic Culture
 MN | This Labour Day, Meet the 5,000 Women Who Have Kept Asia’s Oldest All-Women Market Running for 500 Years
 AS | Alien-like fish discovered in underground well reveals hidden world beneath [[Assam]]
-AS | Baby Elephant Climbs To First Floor Of Narangi Army Cantt Residential Quarters
+AS | Baby Elephant Climbs To First Floor Of [[Narangi]] Army Cantt Residential Quarters
 KL | [[Kerala’s]] Unmanned Magic: No Shopkeeper, No CCTV, Just Trust And QR Code
 TR | Make way for the ‘queen’: Ahead of pineapple festival in Delhi, [[Tripura]] eyes global status for its state fruit
-WB | Kolkata sings for Messi as World Cup fever takes hold
+WB | [[Kolkata]] sings for Messi as World Cup fever takes hold
