@@ -403,6 +403,7 @@ const drawHeader = (s: Setup) => {
       theme = other; store.set("theme", other);
       document.documentElement.dataset.skin = other;
       app.replaceChildren(); drawHeader(s); redraw();
+    } catch { location.assign("/" + other); // this page is older than the files online, so open the new one. The player's place is kept
     } finally { b.disabled = false; }
   };
 };
