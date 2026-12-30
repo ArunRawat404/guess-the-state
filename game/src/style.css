@@ -26,6 +26,14 @@ body {
 
 body > * { max-width: 520px; margin-inline: auto; }
 
+/* While the badge asks "Verify you are human", a label sits on its box and the page keeps the space free. */
+#check { display: none; position: fixed; right: 12px; bottom: 118px; z-index: 9; width: 300px; padding: 5px 10px; background: #0000c6; color: #fff; font-size: 16px; text-align: center; }
+.checking #check { display: block; }
+.checking body, .checking .tray { padding-bottom: 156px !important; }
+.checking body:has(.tray) { padding-bottom: 0 !important; }
+.checking .options, .checking .primary { scroll-margin-bottom: 156px; }
+.checking .tiny { display: none; }
+
 button, select, input { font: inherit; color: inherit; border-radius: 0; }
 button { cursor: pointer; touch-action: manipulation; }
 :focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }

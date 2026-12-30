@@ -96,6 +96,14 @@ const call = async <T>(path: string, body?: unknown): Promise<T | null> => {
 const badgeKey = import.meta.env.VITE_BADGE_KEY as string | undefined;
 const badgeReady = new Promise<void>((done) => { if (badgeKey) document.head.append(el("script", { src: "https://api.mindcase.co/badge.js", "data-key": badgeKey, defer: true, onload: () => done() })); });
 const badge = (what: "start" | "finish") => void badgeReady.then(() => (window as unknown as { mindcase?: Record<string, (() => void) | undefined> }).mindcase?.[what]?.());
+// Sometimes the badge opens a "Verify you are human" box, 300 by 106. The page makes room, so it never covers an answer.
+const clearOfBox = (e: Element | null) => { if (document.documentElement.classList.contains("checking")) e?.scrollIntoView({ block: "nearest" }); };
+addEventListener("message", (e) => {
+  if (e.origin !== "https://api.mindcase.co" || e.data?.mindcase !== "size") return;
+  document.documentElement.classList.toggle("checking", e.data.h > 40);
+  if (document.querySelector(".tray")) scrollPage("end"); // keeps the newest headline above the taller tray
+  else clearOfBox(document.querySelector(".after .primary") ?? document.querySelector(".options"));
+});
 
 /** Counts how many people start, finish and share in each theme, so we can tell which one works. No personal data. */
 const noted = new Set<string>();
@@ -250,10 +258,11 @@ export const classic = (c: Classic) => (a: Ask, app: HTMLElement) => {
     const next = el("button", { type: "button", className: "primary", onclick: a.next }, a.last ? c.last : c.next);
     after.replaceChildren(el("p", { className: "verdict " + (ok ? "good" : "bad") }, (ok ? c.right : c.wrong)(STATES[a.q.s], a)), a.fact(), next, a.source());
     next.focus({ preventScroll: true });
+    clearOfBox(next);
     c.after?.(ok, a, app);
   };
   app.replaceChildren(c.frame(a.headline, a), row, el("div", { className: "options" }, ...buttons), after);
-  scrollPage("top");
+  scrollPage("top"); clearOfBox(app.querySelector(".options"));
   if (a.picked !== null) pick(a.picked);
 };
 
